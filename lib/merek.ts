@@ -1,6 +1,6 @@
 // Identitas aplikasi di satu tempat.
 export const NAMA_APP = "SPMB Zone";
-export const NOMOR_WA = "6289530713597"; // bantuan, kritik & saran
+export const NOMOR_WA = "6285600410357"; // bantuan, kritik & saran
 
 /** Host aplikasi tanpa protokol, untuk contoh alamat halaman sekolah. */
 export const HOST_APP = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://spmbz.web.id").replace(/^https?:\/\//, "").replace(/\/$/, "");
