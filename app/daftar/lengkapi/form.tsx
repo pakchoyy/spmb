@@ -18,6 +18,7 @@ export default function Lengkapi({ nama: n0, npsn: npsn0, dariGoogle, email, kod
   const [slug, setSlug] = useState(buatSlug(n0));
   const [slugManual, setSlugManual] = useState(false);
   const [npsn, setNpsn] = useState(npsn0);
+  const [wa, setWa] = useState("");
   const [kodeRef, setKodeRef] = useState(kodeAwal);
   const [setuju, setSetuju] = useState(!dariGoogle);
   const [galat, setGalat] = useState("");
@@ -28,7 +29,7 @@ export default function Lengkapi({ nama: n0, npsn: npsn0, dariGoogle, email, kod
     setGalat("");
     start(async () => {
       try {
-        const r = await lengkapiSekolah({ nama, slug, npsn, kodeRef, setuju });
+        const r = await lengkapiSekolah({ nama, slug, npsn, wa, kodeRef, setuju });
         if (r.ok) { router.push("/admin"); router.refresh(); } else setGalat(r.pesan);
       } catch { setGalat("Koneksi terputus. Coba lagi."); }
     });
@@ -43,6 +44,9 @@ export default function Lengkapi({ nama: n0, npsn: npsn0, dariGoogle, email, kod
             onChange={(e) => { setNama(e.target.value); if (!slugManual) setSlug(buatSlug(e.target.value)); }} />
         </Kolom>
         <SlugField nilai={slug} onUbah={(s) => { setSlugManual(true); setSlug(s); }} />
+        <Kolom label="WhatsApp admin" bantu={<span className="text-neutral-600">Contoh 081234567890. Dipakai tim kami untuk membantu bila ada kendala.</span>}>
+          <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="081234567890" value={wa} maxLength={20} required onChange={(e) => setWa(e.target.value)} />
+        </Kolom>
         {dariGoogle && (<>
           <Kolom label="NPSN sekolah (8 angka)">
             <input className={input} value={npsn} inputMode="numeric" maxLength={8} onChange={(e) => setNpsn(e.target.value.replace(/\D/g, ""))} />

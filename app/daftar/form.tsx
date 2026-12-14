@@ -13,7 +13,7 @@ import { buatSlug } from "@/lib/slug";
 import { daftarSekolah } from "./actions";
 
 export default function FormDaftarSekolah({ kodeAwal, token = "", emailAwal = "" }: { kodeAwal: string; token?: string; emailAwal?: string }) {
-  const [f, setF] = useState({ nama: "", slug: "", npsn: "", email: emailAwal, sandi: "", kodeRef: kodeAwal, setuju: false });
+  const [f, setF] = useState({ nama: "", slug: "", npsn: "", wa: "", email: emailAwal, sandi: "", kodeRef: kodeAwal, setuju: false });
   const [slugManual, setSlugManual] = useState(false);
   const [galat, setGalat] = useState("");
   const [selesai, setSelesai] = useState(false);
@@ -63,6 +63,9 @@ export default function FormDaftarSekolah({ kodeAwal, token = "", emailAwal = ""
         <SlugField nilai={f.slug} onUbah={(s) => { setSlugManual(true); set({ slug: s }); }} />
         <Kolom label="NPSN sekolah" bantu={<span className="text-neutral-600">8 angka. Satu NPSN hanya bisa didaftarkan satu kali. Cek di referensi.data.kemdikbud.go.id bila lupa.</span>}>
           <input className={input} value={f.npsn} inputMode="numeric" maxLength={8} onChange={(e) => set({ npsn: e.target.value.replace(/\D/g, "") })} />
+        </Kolom>
+        <Kolom label="WhatsApp admin" bantu={<span className="text-neutral-600">Contoh 081234567890. Dipakai tim kami untuk membantu bila ada kendala.</span>}>
+          <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="081234567890" value={f.wa} maxLength={20} required onChange={(e) => set({ wa: e.target.value })} />
         </Kolom>
         <Kolom label="Email admin" bantu={<span className="text-neutral-600">Satu email untuk satu sekolah. Dipakai untuk masuk dan kode aktivasi.</span>}>
           <input className={input} type="email" value={f.email} autoComplete="email" required onChange={(e) => set({ email: e.target.value })} />

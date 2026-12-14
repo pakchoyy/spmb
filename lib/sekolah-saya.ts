@@ -22,7 +22,10 @@ export async function wajibAdmin() {
       const { error } = await db.rpc("buat_sekolah", {
         p_slug: m.slug, p_nama: m.nama, p_npsn: m.npsn ?? "", p_kode_ref: m.kode_ref ?? "",
       });
-      if (!error) ({ data: sekolah } = await ambil());
+      if (!error) {
+        if (m.wa) await db.from("sekolah").update({ kontak_wa: m.wa }).eq("slug", m.slug);
+        ({ data: sekolah } = await ambil());
+      }
     }
   }
   if (!sekolah && adalahPemilik(user)) redirect("/super"); // pemilik tidak punya sekolah

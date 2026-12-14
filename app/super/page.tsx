@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { wajibPemilik } from "@/lib/pemilik";
 import { tglId } from "@/lib/pendaftar";
+import { linkWaSekolah, pesanFollowUp } from "@/lib/merek";
 
 export const dynamic = "force-dynamic";
 
@@ -32,12 +33,14 @@ const STATUS = ["trial", "aktif", "tenggang", "nonaktif"];
 export default async function Super({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
   const { status, q } = await searchParams;
   const { svc } = await wajibPemilik();
-  const [{ data }, { data: log }, { data: pakai }, { count: masukanBaru }] = await Promise.all([
+  const [{ data }, { data: log }, { data: pakai }, { count: masukanBaru }, { data: kontak }] = await Promise.all([
     svc.rpc("ringkasan_sekolah"),
     svc.from("log_langganan").select("id,sekolah_id,peristiwa,detail,waktu").order("waktu", { ascending: false }).limit(25),
     svc.rpc("pemakaian_penyimpanan"),
     svc.from("masukan").select("id", { count: "exact", head: true }).eq("selesai", false),
+    svc.from("sekolah").select("id,kontak_wa"),
   ]);
+  const waSekolah = new Map((kontak ?? []).map((k: { id: string; kontak_wa: string | null }) => [k.id, k.kontak_wa]));
   const p = (pakai ?? { db_mb: 0, file_mb: 0, sekolah: [] }) as Pemakaian;
   const semua = (data ?? []) as Baris[];
   const hitung = (s: string) => semua.filter((x) => x.status === s).length;
@@ -75,8 +78,8 @@ export default async function Super({ searchParams }: { searchParams: Promise<{ 
 
       <ul className="space-y-2">
         {tampil.map((s) => (
-          <li key={s.id}>
-            <Link href={`/super/sekolah/${s.id}`} className="block rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+          <li key={s.id} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+            <Link href={`/super/sekolah/${s.id}`} className="block p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0"><p className="truncate font-semibold">{s.nama}</p><p className="truncate text-sm text-neutral-600">/{s.slug} · {s.email ?? "-"}</p></div>
                 <span className={`shrink-0 rounded-full px-3 py-0.5 text-xs font-bold ${WARNA[s.status]}`}>{s.status}{s.dibatalkan && " · batal"}</span>
@@ -85,6 +88,13 @@ export default async function Super({ searchParams }: { searchParams: Promise<{ 
                 Berakhir {tglId(s.active_until ?? s.trial_until ?? s.dibuat_pada)} · {s.jumlah_pendaftar} pendaftar · daftar {tglId(s.dibuat_pada)}
               </p>
             </Link>
+            {(() => {
+              const wa = waSekolah.get(s.id);
+              const link = linkWaSekolah(wa, pesanFollowUp(s.nama, s.status));
+              return link
+                ? <a href={link} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-2 border-t border-neutral-100 px-4 py-2 text-sm font-semibold text-[#0b6b52]"><span>WA {wa}</span><span>Follow up →</span></a>
+                : <p className="border-t border-neutral-100 px-4 py-2 text-xs text-neutral-500">Nomor WA belum diisi</p>;
+            })()}
           </li>
         ))}
         {tampil.length === 0 && <li className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 text-center text-sm text-neutral-600">Tidak ada sekolah.</li>}

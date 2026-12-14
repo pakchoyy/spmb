@@ -6,6 +6,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { bolehLanjut } from "@/lib/perangkat";
 import { SLUG_RE } from "@/lib/slug";
 import { VERSI_PRIVASI, VERSI_SYARAT } from "@/lib/hukum";
+import { normalWa } from "@/lib/berkas";
 
 export async function cekSlugAksi(slug: string): Promise<{ tersedia: boolean; saran: string[] }> {
   if (!SLUG_RE.test(slug)) return { tersedia: false, saran: [] };
@@ -32,13 +33,15 @@ async function npsnTerdaftar(npsn: string) {
 }
 
 export async function daftarSekolah(f: {
-  nama: string; slug: string; npsn: string; email: string; sandi: string; kodeRef: string; setuju: boolean;
+  nama: string; slug: string; npsn: string; wa: string; email: string; sandi: string; kodeRef: string; setuju: boolean;
 }): Promise<Hasil> {
   if (!f.setuju) return { ok: false, pesan: "Centang persetujuan Syarat dan Ketentuan untuk melanjutkan." };
   const email = f.email.trim().toLowerCase();
   if (f.nama.trim().length < 3) return { ok: false, pesan: "Isi nama sekolah." };
   if (!SLUG_RE.test(f.slug)) return { ok: false, pesan: "Alamat halaman tidak valid." };
   if (!/^\d{8}$/.test(f.npsn)) return { ok: false, pesan: "Isi NPSN sekolah (8 angka)." };
+  const wa = normalWa(f.wa);
+  if (!wa) return { ok: false, pesan: "Isi nomor WhatsApp yang benar, contoh 081234567890." };
   if (!/^\S+@\S+\.\S+$/.test(email)) return { ok: false, pesan: "Isi email yang benar." };
   if (f.sandi.length < 8) return { ok: false, pesan: "Kata sandi minimal 8 karakter." };
   if (!(await cekSlugAksi(f.slug)).tersedia) return { ok: false, pesan: "Alamat halaman sudah dipakai. Pilih yang lain." };
@@ -54,7 +57,7 @@ export async function daftarSekolah(f: {
     options: {
       emailRedirectTo: `${origin}/auth/konfirmasi`,
       // sekolah dibuat saat pertama masuk ke /admin (lihat lib/sekolah-saya.ts)
-      data: { nama: f.nama.trim(), slug: f.slug, npsn: f.npsn, kode_ref: f.kodeRef.trim().toUpperCase(),
+      data: { nama: f.nama.trim(), slug: f.slug, npsn: f.npsn, wa, kode_ref: f.kodeRef.trim().toUpperCase(),
         // versi dokumen yang disetujui, tercatat di akun
         setuju_syarat: VERSI_SYARAT, setuju_privasi: VERSI_PRIVASI, setuju_pada: new Date().toISOString() },
     },
@@ -69,11 +72,13 @@ export async function daftarSekolah(f: {
 }
 
 /** Untuk admin yang sudah login tetapi belum punya sekolah: masuk lewat Google, atau alamat keburu dipakai. */
-export async function lengkapiSekolah(f: { nama: string; slug: string; npsn: string; kodeRef: string; setuju: boolean }): Promise<Hasil> {
+export async function lengkapiSekolah(f: { nama: string; slug: string; npsn: string; wa: string; kodeRef: string; setuju: boolean }): Promise<Hasil> {
   if (!f.setuju) return { ok: false, pesan: "Centang persetujuan Syarat dan Ketentuan untuk melanjutkan." };
   if (f.nama.trim().length < 3) return { ok: false, pesan: "Isi nama sekolah." };
   if (!SLUG_RE.test(f.slug)) return { ok: false, pesan: "Alamat halaman tidak valid." };
   if (!/^\d{8}$/.test(f.npsn)) return { ok: false, pesan: "Isi NPSN sekolah (8 angka)." };
+  const wa = normalWa(f.wa);
+  if (!wa) return { ok: false, pesan: "Isi nomor WhatsApp yang benar, contoh 081234567890." };
   const db = await supabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return { ok: false, pesan: "Sesi berakhir. Silakan masuk lagi." };
@@ -90,5 +95,6 @@ export async function lengkapiSekolah(f: { nama: string; slug: string; npsn: str
     npsn_terdaftar: PESAN_NPSN,
     npsn_tidak_valid: "Isi NPSN sekolah (8 angka).",
   }[error.message] ?? "Gagal membuat sekolah. Coba lagi." };
+  await db.from("sekolah").update({ kontak_wa: wa }).eq("slug", f.slug);
   return { ok: true };
 }

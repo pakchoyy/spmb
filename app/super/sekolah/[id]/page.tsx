@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { wajibPemilik } from "@/lib/pemilik";
 import { tglId } from "@/lib/pendaftar";
+import { linkWaSekolah, pesanFollowUp } from "@/lib/merek";
 import Aksi from "./aksi";
 import Pencairan from "./pencairan";
 import BuatKode from "../../buat-kode";
@@ -22,7 +23,7 @@ export default async function DetailSekolah({ params }: { params: Promise<{ id: 
   const s = ((data ?? []) as Baris[]).find((x) => x.id === id);
   if (!s) notFound();
   const [{ data: verif }, { data: set }] = await Promise.all([
-    svc.from("sekolah").select("terverifikasi,kode_ajakan,komisi_dicairkan").eq("id", id).single(),
+    svc.from("sekolah").select("terverifikasi,kode_ajakan,komisi_dicairkan,kontak_wa").eq("id", id).single(),
     svc.from("pengaturan").select("komisi_nominal").eq("id", 1).single(),
   ]);
   const { data: diajak } = await svc.from("sekolah").select("id,nama,langganan(active_until,dibatalkan)").eq("diajak_oleh", verif?.kode_ajakan ?? "-").neq("id", id);
@@ -30,6 +31,7 @@ export default async function DetailSekolah({ params }: { params: Promise<{ id: 
     const l = (Array.isArray(d.langganan) ? d.langganan[0] : d.langganan) as { active_until: string | null; dibatalkan: boolean } | null;
     return !!l?.active_until && !l.dibatalkan;
   }).length;
+  const linkWa = linkWaSekolah(verif?.kontak_wa, pesanFollowUp(s.nama, s.status));
   const komisi = berbayar * (set?.komisi_nominal ?? 0), dicairkan = verif?.komisi_dicairkan ?? 0;
   const { data: kode } = await svc.from("kode_aktivasi").select("kode,dibuat_pada,dipakai_pada").eq("sekolah_id", id).order("dibuat_pada", { ascending: false }).limit(10);
   const { data: log } = await svc.from("log_langganan").select("id,peristiwa,detail,waktu").eq("sekolah_id", id).order("waktu", { ascending: false }).limit(15);
@@ -43,12 +45,16 @@ export default async function DetailSekolah({ params }: { params: Promise<{ id: 
       </header>
 
       <dl className="divide-y divide-neutral-100 rounded-3xl bg-white text-sm shadow-sm ring-1 ring-black/5">
-        {[["Email admin", s.email ?? "-"], ["Status", `${s.status}${s.dibatalkan ? " (dibatalkan)" : ""}${s.nonaktif ? " (dinonaktifkan)" : ""}`],
+        {[["Email admin", s.email ?? "-"], ["WhatsApp", verif?.kontak_wa || "-"], ["Status", `${s.status}${s.dibatalkan ? " (dibatalkan)" : ""}${s.nonaktif ? " (dinonaktifkan)" : ""}`],
           ["Masa coba sampai", s.trial_until ? tglId(s.trial_until) : "-"], ["Aktif sampai", s.active_until ? tglId(s.active_until) : "-"],
           ["Pendaftar", String(s.jumlah_pendaftar)], ["Mendaftar", tglId(s.dibuat_pada, true)], ["Kode ajakan masuk", s.diajak_oleh ?? "-"]].map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 p-3"><dt className="text-neutral-600">{k}</dt><dd className="break-all text-right font-medium">{v}</dd></div>
         ))}
       </dl>
+
+      {linkWa
+        ? <a href={linkWa} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-pil w-full justify-center">Follow up lewat WhatsApp</a>
+        : <p className="rounded-2xl bg-white p-3 text-center text-sm text-neutral-600 shadow-sm ring-1 ring-black/5">Nomor WhatsApp belum diisi. Sekolah baru mengisinya saat daftar; sekolah lama bisa lewat Pengaturan.</p>}
 
       <section className="space-y-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5">
         <h2 className="font-bold">Komisi ajakan · kode {verif?.kode_ajakan}</h2>
