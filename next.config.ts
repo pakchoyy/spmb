@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
       ? [{ protocol: "https", hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: "/storage/v1/object/public/**" }]
       : [],
   },
+  // exceljs dimuat langsung dari node_modules (tidak di-bundle): unzipper punya require opsional ke @aws-sdk
+  serverExternalPackages: ["exceljs"],
   poweredByHeader: false,
   // browser yang langsung meminta /favicon.ico tetap mendapat logo SPMB Zone
   async rewrites() {
