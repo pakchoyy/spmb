@@ -6,11 +6,12 @@ import FormDaftar from "./form";
 
 export const metadata = { title: "Daftar", robots: { index: false } };
 
-export const dynamic = "force-dynamic"; // status langganan harus selalu segar
+// ISR 60 dtk: status langganan tetap dicek ulang database saat formulir dikirim (daftar_pendaftar)
+export const revalidate = 60;
+export const generateStaticParams = () => [];
 
-export default async function Daftar({ params, searchParams }: PageProps<"/[slug]/daftar">) {
+export default async function Daftar({ params }: PageProps<"/[slug]/daftar">) {
   const { slug } = await params;
-  const { jalur } = await searchParams;
   const { data } = await supabaseAnon().rpc("sekolah_publik", { p_slug: slug });
   const sekolah = data as SekolahPublik | null;
   if (!sekolah) notFound();
@@ -24,5 +25,5 @@ export default async function Daftar({ params, searchParams }: PageProps<"/[slug
       </main>
     );
   }
-  return <FormDaftar sekolah={sekolah} jalurAwal={typeof jalur === "string" ? jalur : null} sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY ?? null} />;
+  return <FormDaftar sekolah={sekolah} sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY ?? null} />;
 }
