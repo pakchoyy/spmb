@@ -270,7 +270,7 @@ export default async function HalamanSekolah({ params }: Params) {
         {berkas.length > 0 && (
           <section className={kartu}>
             <h2 className="text-center font-serif text-xl font-bold"><Langkah n={(jadwal.length ? 1 : 0) + (s.jalur.length ? 1 : 0) + 1} />Siapkan berkas ini</h2>
-            <p className="mt-1 text-sm text-neutral-600">Foto langsung dari HP juga boleh, maksimal 2 MB per berkas. Diunggah setelah mengisi formulir.</p>
+            <p className="mt-1 text-sm text-neutral-600">Foto langsung dari HP juga boleh, otomatis dikecilkan. Kalau PDF, maksimal 2 MB. Diunggah setelah mengisi formulir.</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {berkas.map((b) => <li key={b} className="rounded-full px-3 py-1 text-sm font-semibold" style={{ background: "var(--muda)" }}>{b}</li>)}
             </ul>

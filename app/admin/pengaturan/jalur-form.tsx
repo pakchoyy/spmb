@@ -44,7 +44,7 @@ function Baris({ j, nama, bisaUbah, dipakai }: { j?: JalurAdmin; nama?: string; 
           <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.buka} onChange={(e) => set({ buka: e.target.value })} /></Kolom>
           <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.tutup} onChange={(e) => set({ tutup: e.target.value })} /></Kolom>
         </div>
-        <Kolom label="Syarat berkas (satu per baris)" bantu={<span className="text-neutral-600">Contoh: Kartu Keluarga, Akta Kelahiran. Setelah mengisi formulir, orang tua diminta memotret/mengunggah setiap berkas ini dari HP (JPG/PNG/PDF, maks. 2 MB).</span>}>
+        <Kolom label="Syarat berkas (satu per baris)" bantu={<span className="text-neutral-600">Contoh: Kartu Keluarga, Akta Kelahiran. Setelah mengisi formulir, orang tua diminta memotret/mengunggah setiap berkas ini dari HP (JPG/PNG/PDF). Foto otomatis dikecilkan, PDF maksimal 2 MB.</span>}>
           <textarea className="min-h-24 w-full rounded-xl border border-neutral-300 bg-white p-3 outline-none focus:border-[var(--biru)] focus:ring-4 focus:ring-[var(--biru-muda)]" value={f.syarat} onChange={(e) => set({ syarat: e.target.value })} />
         </Kolom>
       </fieldset>

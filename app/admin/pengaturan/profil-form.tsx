@@ -91,7 +91,7 @@ export default function ProfilForm({ awal, bisaUbah }: { awal: Profil; bisaUbah:
               </label>
             ))}
           </div>
-          <p className="mt-1 text-xs text-neutral-500">Ukuran maksimal 2 MB per berkas, tidak bisa diubah.</p>
+          <p className="mt-1 text-xs text-neutral-500">Foto dari orang tua otomatis dikecilkan. PDF maksimal 2 MB per berkas.</p>
         </div>
       </fieldset>
       <Galat>{galat}</Galat>
