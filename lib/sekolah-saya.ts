@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
+import { aturTrial } from "@/lib/trial";
 import { adalahPemilik } from "@/lib/pemilik";
 
 export type SekolahSaya = { id: string; slug: string; nama: string };
@@ -19,10 +20,11 @@ export async function wajibAdmin() {
   if (!sekolah) {
     const m = (user.user_metadata ?? {}) as Record<string, string | undefined>;
     if (m.slug && m.nama) {
-      const { error } = await db.rpc("buat_sekolah", {
+      const { data: sid, error } = await db.rpc("buat_sekolah", {
         p_slug: m.slug, p_nama: m.nama, p_npsn: m.npsn ?? "", p_kode_ref: m.kode_ref ?? "",
       });
       if (!error) {
+        await aturTrial(sid);
         if (m.wa) await db.from("sekolah").update({ kontak_wa: m.wa }).eq("slug", m.slug);
         ({ data: sekolah } = await ambil());
       }

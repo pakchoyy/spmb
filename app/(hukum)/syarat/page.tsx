@@ -28,7 +28,7 @@ export default function Syarat() {
       </Pasal>
 
       <Pasal no={3} judul="Masa coba gratis">
-        <p>Setiap sekolah baru mendapat masa coba gratis 7 hari sejak akunnya aktif, dengan semua fitur terbuka. Tidak diperlukan data pembayaran. Setelah masa coba habis dan tidak ada langganan, berlaku Pasal 5.</p>
+        <p>Setiap sekolah baru mendapat masa coba gratis 14 hari sejak akunnya aktif, dengan semua fitur terbuka. Tidak diperlukan data pembayaran. Setelah masa coba habis dan tidak ada langganan, berlaku Pasal 5.</p>
       </Pasal>
 
       <Pasal no={4} judul="Langganan dan pembayaran">

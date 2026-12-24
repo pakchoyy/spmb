@@ -29,3 +29,6 @@ export function pesanFollowUp(nama: string, status: string): string {
   if (status === "trial") return `Halo, kami dari ${NAMA_APP}. Masa coba gratis ${nama} sedang berjalan. Ada kendala atau yang ingin ditanyakan?`;
   return `Halo, kami dari ${NAMA_APP}. Masa coba ${nama} sudah berakhir. Apakah ada kendala, atau ingin kami bantu melanjutkan ke paket tahunan?`;
 }
+
+/** Lama masa coba sekolah baru (hari). */
+export const HARI_TRIAL = 14;

@@ -6,6 +6,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { bolehLanjut } from "@/lib/perangkat";
 import { SLUG_RE } from "@/lib/slug";
 import { VERSI_PRIVASI, VERSI_SYARAT } from "@/lib/hukum";
+import { aturTrial } from "@/lib/trial";
 import { normalWa } from "@/lib/berkas";
 
 export async function cekSlugAksi(slug: string): Promise<{ tersedia: boolean; saran: string[] }> {
@@ -86,7 +87,7 @@ export async function lengkapiSekolah(f: { nama: string; slug: string; npsn: str
   if (!user.user_metadata?.setuju_syarat) {
     await db.auth.updateUser({ data: { setuju_syarat: VERSI_SYARAT, setuju_privasi: VERSI_PRIVASI, setuju_pada: new Date().toISOString() } });
   }
-  const { error } = await db.rpc("buat_sekolah", {
+  const { data: sid, error } = await db.rpc("buat_sekolah", {
     p_slug: f.slug, p_nama: f.nama.trim(), p_npsn: f.npsn, p_kode_ref: f.kodeRef.trim().toUpperCase(),
   });
   if (error) return { ok: false, pesan: {
@@ -95,6 +96,7 @@ export async function lengkapiSekolah(f: { nama: string; slug: string; npsn: str
     npsn_terdaftar: PESAN_NPSN,
     npsn_tidak_valid: "Isi NPSN sekolah (8 angka).",
   }[error.message] ?? "Gagal membuat sekolah. Coba lagi." };
+  await aturTrial(sid);
   await db.from("sekolah").update({ kontak_wa: wa }).eq("slug", f.slug);
   return { ok: true };
 }

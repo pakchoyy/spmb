@@ -44,7 +44,7 @@ export default function FormDaftarSekolah({ kodeAwal, token = "", emailAwal = ""
   }
 
   return (
-    <Halaman ikon={School} judul="Daftarkan sekolah" sub="Buat halaman SPMB sekolah Anda. Mulai dengan masa coba 7 hari.">
+    <Halaman ikon={School} judul="Daftarkan sekolah" sub="Buat halaman SPMB sekolah Anda. Mulai dengan masa coba 14 hari.">
       {token
         ? <p className="rounded-2xl bg-[var(--mint-muda)] p-3 text-sm text-[#0b6b52]"><b>Terima kasih sudah membeli!</b> Daftarkan sekolah dulu, setelah itu Anda langsung diarahkan untuk mengaktifkan paket.</p>
         : <InfoTrial />}
