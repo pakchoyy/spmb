@@ -12,10 +12,10 @@ export type JalurAdmin = {
 const NAMA = ["Reguler", "Domisili", "Afirmasi", "Prestasi", "Mutasi"];
 
 // Waktu diisi dalam WIB (UTC+7), disimpan sebagai waktu absolut.
-const keWib = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 16) : "");
-const dariWib = (v: string) => (v ? `${v}:00+07:00` : "");
+export const keWib = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 16) : "");
+export const dariWib = (v: string) => (v ? `${v}:00+07:00` : "");
 
-function Baris({ j, bisaUbah, dipakai, langsung }: { j?: JalurAdmin; bisaUbah: boolean; dipakai: string[]; langsung: boolean }) {
+function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; dipakai: string[] }) {
   const [f, setF] = useState({
     nama: j?.nama ?? NAMA.find((n) => !dipakai.includes(n)) ?? "Domisili",
     aktif: j?.aktif ?? true, kuota: j?.kuota?.toString() ?? "", buka: keWib(j?.buka ?? null), tutup: keWib(j?.tutup ?? null),
@@ -46,16 +46,11 @@ function Baris({ j, bisaUbah, dipakai, langsung }: { j?: JalurAdmin; bisaUbah: b
         </div>
         {terkunci && <p className="rounded-2xl bg-[var(--kuning-muda)] p-2 text-sm text-amber-900">Sudah dibuka atau punya pendaftar: kuota dan periode terkunci. Nama dan syarat berkas masih bisa diubah.</p>}
         <Kolom label="Kuota (kosongkan bila tanpa batas)"><input className={input} inputMode="numeric" disabled={terkunci} value={f.kuota} onChange={(e) => set({ kuota: e.target.value.replace(/\D/g, "") })} /></Kolom>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.buka} onChange={(e) => set({ buka: e.target.value })} /></Kolom>
           <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.tutup} onChange={(e) => set({ tutup: e.target.value })} /></Kolom>
         </div>
-        {langsung ? (
-          <details className="rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
-            <summary className="cursor-pointer text-sm font-semibold">Berkas jalur ini berbeda? ({f.syarat.split("\n").filter((x) => x.trim()).length} berkas)</summary>
-            <div className="mt-3">{syarat}</div>
-          </details>
-        ) : syarat}
+        {syarat}
       </fieldset>
       <Galat>{galat}</Galat>
       {tersimpan && <p className="text-sm font-semibold text-green-700">Tersimpan ✓</p>}
@@ -72,21 +67,16 @@ function Baris({ j, bisaUbah, dipakai, langsung }: { j?: JalurAdmin; bisaUbah: b
   );
 }
 
-export default function JalurForm({ jalur, bisaUbah, langsung }: { jalur: JalurAdmin[]; bisaUbah: boolean; langsung: boolean }) {
+export default function JalurForm({ jalur, bisaUbah }: { jalur: JalurAdmin[]; bisaUbah: boolean }) {
   const dipakai = jalur.map((j) => j.nama);
   return (
     <div className="space-y-3">
       <div className="space-y-1 rounded-2xl bg-[var(--biru-muda)] p-3 text-sm text-[var(--biru-tua)]">
-        {langsung ? (<>
-          <p>Jalur membagi pendaftar per kelompok, masing-masing punya <b>kuota</b> dan <b>tanggal buka-tutup</b> sendiri.</p>
-          <p>Tidak memakai jalur? Cukup satu jalur <b>Reguler</b>, matikan centang Aktif di jalur lain. Berkas sudah diatur di <a className="tautan" href="#mode">Cara penerimaan</a>.</p>
-        </>) : (<>
           <p><b>Di sinilah berkas diatur.</b> Setiap jalur punya daftar &ldquo;Syarat berkas&rdquo; yang wajib diunggah orang tua.</p>
           <p>Tidak memakai jalur? Pilih jalur <b>Reguler</b> supaya tetap bisa meminta berkas. Tanpa jalur, formulir hanya berisi isian teks.</p>
-        </>)}
       </div>
-      {jalur.map((j) => <Baris key={`${j.id}-${j.nama}`} j={j} bisaUbah={bisaUbah} dipakai={dipakai} langsung={langsung} />)}
-      {bisaUbah && dipakai.length < NAMA.length && <Baris key={`baru-${dipakai.length}`} bisaUbah dipakai={dipakai} langsung={langsung} />}
+      {jalur.map((j) => <Baris key={`${j.id}-${j.nama}`} j={j} bisaUbah={bisaUbah} dipakai={dipakai} />)}
+      {bisaUbah && dipakai.length < NAMA.length && <Baris key={`baru-${dipakai.length}`} bisaUbah dipakai={dipakai} />}
     </div>
   );
 }

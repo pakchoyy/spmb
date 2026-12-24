@@ -6,6 +6,7 @@ import { cekStatus, type Status } from "./actions";
 import Unggah from "../daftar/unggah";
 import { BadgeCheck, Clock, Hourglass, PartyPopper, Search, XCircle } from "lucide-react";
 import TeksBesar from "@/components/teks-besar";
+import { GabungGrup } from "@/components/gabung-grup";
 import Konfeti from "@/components/konfeti";
 import KartuDiterima from "./kartu";
 import FormDaftarUlang from "./daftar-ulang";
@@ -78,6 +79,7 @@ export default function CekForm({ slug, nama, format, bisaUnggah, wa }: { slug: 
             <div className="pt-3"><KartuDiterima slug={slug} sekolah={nama} logo={hasil.logo_path ?? null} nama={hasil.nama_anak} nomor={hasil.nomor} jalur={hasil.jalur} /></div>
           </div>
         </section>
+        {hasil.grup && <GabungGrup link={hasil.grup} />}
         {hasil.daftar_ulang?.aktif && (
           <FormDaftarUlang slug={slug} nomor={hasil.nomor} du={hasil.daftar_ulang} sudahPada={hasil.daftar_ulang_pada ?? null} berkas={hasil.berkas} format={format} />
         )}

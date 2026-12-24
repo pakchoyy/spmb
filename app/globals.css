@@ -106,3 +106,6 @@ html.bgnv-on:root body footer { display: block !important; }
 .asisten::backdrop { background: rgb(15 23 42 / .5); }
 .asisten-denyut { animation: denyut-asisten 2s infinite; }
 @keyframes denyut-asisten { 0% { box-shadow: 0 0 0 0 rgb(255 176 32 / .7); } 70%, 100% { box-shadow: 0 0 0 16px rgb(255 176 32 / 0); } }
+
+/* bawaan browser: fieldset melebar mengikuti isi, membuat kolom keluar dari kartu di HP */
+fieldset { min-inline-size: 0; }

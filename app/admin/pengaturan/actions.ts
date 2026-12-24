@@ -10,7 +10,7 @@ const gagal = (pesan: string): Hasil => ({ ok: false, pesan });
 const PESAN: Record<string, string> = {
   jalur_terkunci: "Jalur ini sudah dibuka atau punya pendaftar. Kuota dan periode tidak bisa diubah, dan jalur tidak bisa dihapus.",
   periode_tidak_valid: "Tanggal tutup harus setelah tanggal buka.",
-  galeri_penuh: "Galeri maksimal 6 foto.",
+  galeri_penuh: "Galeri sudah penuh. Hapus satu foto dulu.",
   "23505": "Data ini sudah ada.",
 };
 // RLS menolak tulis saat langganan tenggang atau nonaktif; pesan dibuat ramah.
@@ -32,7 +32,7 @@ export async function simpanProfil(f: {
   if (f.peta && !/^https:\/\//.test(f.peta)) return gagal("Link peta harus diawali https://");
   const ig = f.instagram.trim().replace(/^@/, "");
   if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) return gagal("Nama Instagram tidak valid.");
-  const keunggulan = f.keunggulan.map((k) => bersih(k, 120)).filter(Boolean).slice(0, 5);
+  const keunggulan = f.keunggulan.map((k) => bersih(k, 120)).filter(Boolean).slice(0, 10);
   const format = f.format.filter((x) => ["pdf", "jpg", "png"].includes(x));
   if (!format.length) return gagal("Pilih minimal satu format berkas.");
 
@@ -42,6 +42,7 @@ export async function simpanProfil(f: {
     keunggulan, format_berkas: format, tampil_kuota: f.tampilKuota, tampil_di_beranda: f.tampilDiBeranda, tampil_jumlah: f.tampilJumlah,
     akreditasi: bersih(f.akreditasi, 40) || null,
   }).eq("id", sekolah.id);
+  if (error?.message.includes("keunggulan")) return gagal("Keunggulan terlalu banyak. Kurangi dulu, lalu simpan lagi.");
   if (error) return gagal(pesanDb(error));
   tampilkan(sekolah.slug);
   return { ok: true };
@@ -64,7 +65,7 @@ export async function unggahGambar(jenis: "logo" | "banner" | "galeri", form: Fo
   let urutan = 1;
   if (jenis === "galeri") {
     const { count } = await db.from("galeri").select("id", { count: "exact", head: true });
-    if ((count ?? 0) >= 6) return gagal(PESAN.galeri_penuh);
+    if ((count ?? 0) >= 12) return gagal(PESAN.galeri_penuh);
     const { data: akhir } = await db.from("galeri").select("urutan").order("urutan", { ascending: false }).limit(1).maybeSingle();
     urutan = (akhir?.urutan ?? 0) + 1;
   } else {
@@ -206,25 +207,30 @@ export async function simpanJadwal(daftar: Jadwal[]): Promise<Hasil> {
 const ambilPrestasi = async (db: Awaited<ReturnType<typeof wajibAdmin>>["db"], id: string) =>
   ((await db.from("sekolah").select("prestasi").eq("id", id).single()).data?.prestasi ?? []) as Prestasi[];
 
-export async function tambahPrestasi(form: FormData): Promise<Hasil> {
+/** Tambah prestasi, atau ubah yang ke-`i`. Tanpa foto baru, foto lama dipertahankan. */
+export async function simpanPrestasi(form: FormData, i?: number): Promise<Hasil> {
   const { db, sekolah } = await wajibAdmin();
   const judul = bersih(String(form.get("judul") ?? ""), 60), nama = bersih(String(form.get("nama") ?? ""), 80);
   const ket = bersih(String(form.get("ket") ?? ""), 160);
   if (!judul || !nama) return gagal("Isi gelar prestasi dan nama siswa.");
   const daftar = await ambilPrestasi(db, sekolah.id);
-  if (daftar.length >= 12) return gagal("Prestasi maksimal 12.");
+  const lama = i === undefined ? null : daftar[i];
+  if (i !== undefined && !lama) return gagal("Prestasi tidak ditemukan. Muat ulang halaman.");
+  if (!lama && daftar.length >= 12) return gagal("Prestasi maksimal 12.");
 
-  let foto: string | null = null;
+  let foto = lama?.foto ?? null, baru: string | null = null;
   const file = form.get("file");
   if (file instanceof File && file.size > 0) {
     if (!TIPE.includes(file.type)) return gagal("Gunakan gambar JPG, PNG, atau WebP.");
     if (file.size > 2 * 1024 * 1024) return gagal("Ukuran gambar maksimal 2 MB.");
-    foto = `${sekolah.id}/prestasi-${crypto.randomUUID().slice(0, 8)}.${file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"}`;
-    const { error } = await db.storage.from("sekolah-aset").upload(foto, file, { contentType: file.type });
+    foto = baru = `${sekolah.id}/prestasi-${crypto.randomUUID().slice(0, 8)}.${file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"}`;
+    const { error } = await db.storage.from("sekolah-aset").upload(baru, file, { contentType: file.type });
     if (error) return gagal("Gagal mengunggah foto. Coba lagi.");
   }
-  const { error } = await db.from("sekolah").update({ prestasi: [...daftar, { judul, nama, ket, foto }] }).eq("id", sekolah.id);
-  if (error) { if (foto) await db.storage.from("sekolah-aset").remove([foto]); return gagal(pesanDb(error)); }
+  const isi = { judul, nama, ket, foto };
+  const { error } = await db.from("sekolah").update({ prestasi: lama ? daftar.map((p, n) => (n === i ? isi : p)) : [...daftar, isi] }).eq("id", sekolah.id);
+  if (error) { if (baru) await db.storage.from("sekolah-aset").remove([baru]); return gagal(pesanDb(error)); }
+  if (baru && lama?.foto) await db.storage.from("sekolah-aset").remove([lama.foto]);
   tampilkan(sekolah.slug);
   return { ok: true };
 }
@@ -269,7 +275,7 @@ export async function simpanDaftarUlang(f: { aktif: boolean; tenggat: string | n
   const { data: s } = await db.from("sekolah").select("daftar_ulang").eq("id", sekolah.id).single();
   // membuka daftar ulang berarti sekolah memakai seleksi, bukan "langsung diterima"
   const langsung = !f.aktif && !!(s?.daftar_ulang as { langsung?: boolean } | null)?.langsung;
-  const nilai = { aktif: f.aktif, langsung, tenggat: t?.toISOString() ?? null, info: bersih(f.info, 800), isian: daftar(f.isian, 10), berkas: daftar(f.berkas, 8) };
+  const nilai = { ...(s?.daftar_ulang as object | null), aktif: f.aktif, langsung, tenggat: t?.toISOString() ?? null, info: bersih(f.info, 800), isian: daftar(f.isian, 10), berkas: daftar(f.berkas, 8) };
   const { error } = await db.from("sekolah").update({ daftar_ulang: nilai }).eq("id", sekolah.id);
   if (error) return gagal(pesanDb(error));
   tampilkan(sekolah.slug);
@@ -281,53 +287,83 @@ const OPSI_BIODATA: Record<string, string[]> = {
   Agama: ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu", "Lainnya"],
 };
 
+/** Link undangan grup atau saluran WhatsApp. null = tidak valid, "" = kosong. */
+function linkGrup(v: string): string | null {
+  const t = v.trim().replace(/^(https?:\/\/)?(www\.)?/i, "");
+  if (!t) return "";
+  return /^(chat\.whatsapp\.com|whatsapp\.com\/channel)\/[\w-]{8,60}(\?[\w=&%.-]*)?$/i.test(t) ? `https://${t}` : null;
+}
+
+export type IsiLangsung = { berkas: string[]; biodata: string[]; kuota: string; buka: string; tutup: string };
+type Mode = { aktif?: boolean; langsung?: boolean; jalur_lama?: string[] };
+
 /**
  * Cara penerimaan: langsung diterima setelah berkas lengkap, atau seleksi oleh admin.
- * `isi` = berkas dan biodata yang dicentang; berkas null = biarkan syarat tiap jalur apa adanya.
+ * Langsung diterima selalu memakai satu jalur, "Reguler"; jalur lain dimatikan dan
+ * dihidupkan lagi saat kembali ke seleksi (daftar_ulang.jalur_lama).
  */
-export async function simpanMode(langsung: boolean, isi?: { berkas: string[] | null; biodata: string[] }): Promise<Hasil> {
+export async function simpanMode(langsung: boolean, grup: string, isi?: IsiLangsung): Promise<Hasil> {
   const { db, sekolah } = await wajibAdmin();
-  const daftar = (xs: string[], maks: number) => [...new Set(xs.map((x) => bersih(String(x), 60)).filter(Boolean))].slice(0, maks);
-  if (isi?.berkas) {
-    const syarat = daftar(isi.berkas, 15);
-    const { data: jalur } = await db.from("jalur").select("id,nama,aktif");
-    const aktif = (jalur ?? []).filter((j) => j.aktif);
-    // berlaku untuk semua jalur aktif; belum ada jalur = pakai "Reguler"
-    const pakai = aktif.length ? aktif : (jalur ?? []).filter((j) => j.nama === "Reguler");
-    if (pakai.length || syarat.length) {
-      const { error } = pakai.length
-        ? await db.from("jalur").update({ syarat_berkas: syarat, aktif: true }).in("id", pakai.map((j) => j.id))
-        : await db.from("jalur").insert({ sekolah_id: sekolah.id, nama: "Reguler", aktif: true, syarat_berkas: syarat });
-      if (error) return gagal(pesanDb(error));
+  const link = linkGrup(grup);
+  if (link === null) return gagal("Link grup tidak valid. Contoh: https://chat.whatsapp.com/AbCd1234");
+  const kuota = isi?.kuota.trim() ? Number.parseInt(isi.kuota, 10) : null;
+  if (kuota !== null && !(kuota >= 0)) return gagal("Kuota harus angka 0 atau lebih.");
+  const { data: s } = await db.from("sekolah").select("daftar_ulang").eq("id", sekolah.id).single();
+  const { data: jalur, error: ej } = await db.from("jalur").select("id,nama,aktif,buka,tutup,kuota");
+  if (!s || ej) return gagal("Gagal menyimpan. Coba lagi.");
+  const { jalur_lama, ...lama } = (s.daftar_ulang ?? {}) as Mode;
+  let simpanLama = jalur_lama;
+
+  if (langsung && isi) {
+    const syarat = [...new Set(isi.berkas.map((x) => bersih(String(x), 60)).filter(Boolean))].slice(0, 15);
+    const reguler = jalur.find((j) => j.nama === "Reguler");
+    const waktu = (v: string | null) => (v ? new Date(v).getTime() : null);
+    const berubah = !reguler || reguler.kuota !== kuota || waktu(reguler.buka) !== waktu(isi.buka || null) || waktu(reguler.tutup) !== waktu(isi.tutup || null);
+    const nilai = { aktif: true, syarat_berkas: syarat, ...(berubah ? { kuota, buka: isi.buka || null, tutup: isi.tutup || null } : {}) };
+    const { error } = reguler
+      ? await db.from("jalur").update(nilai).eq("id", reguler.id)
+      : await db.from("jalur").insert({ sekolah_id: sekolah.id, nama: "Reguler", ...nilai });
+    if (error) return gagal(pesanDb(error));
+    const mati = jalur.filter((j) => j.aktif && j.nama !== "Reguler").map((j) => j.id as string);
+    if (mati.length) {
+      simpanLama = jalur_lama ?? jalur.filter((j) => j.aktif).map((j) => j.id as string);
+      const { error: e } = await db.from("jalur").update({ aktif: false }).in("id", mati);
+      if (e) return gagal(pesanDb(e));
     }
-  }
-  if (isi) {
-    // label isian boleh sampai 80 huruf di bagian Pertanyaan formulir
+
+    // urutan di layar = urutan di formulir; isian lama tetap memakai jenis dan pilihannya
     const label = [...new Set(isi.biodata.map((x) => bersih(String(x), 80)).filter(Boolean))].slice(0, 40);
-    const { data: lama, error: e0 } = await db.from("form_field").select("id,label,urutan");
+    const { data: ada, error: e0 } = await db.from("form_field").select("id,label,urutan");
     if (e0) return gagal(pesanDb(e0));
-    const buang = lama.filter((f) => !label.includes(f.label)).map((f) => f.id);
+    const cari = (l: string) => ada.find((f) => f.label === l) ?? (l === "Nama bapak" ? ada.find((f) => f.label === "Nama ayah") : undefined);
+    const tetap = label.map(cari);
+    const buang = ada.filter((f) => !tetap.includes(f)).map((f) => f.id);
     if (buang.length) {
       const { error } = await db.from("form_field").delete().in("id", buang);
       if (error) return gagal(pesanDb(error));
     }
-    const akhir = Math.max(0, ...lama.map((f) => f.urutan as number));
-    const baru = label.filter((l) => !lama.some((f) => f.label === l)).map((l, i) => ({
-      sekolah_id: sekolah.id, label: l, tipe: OPSI_BIODATA[l] ? "pilihan" : l === "Alamat lengkap" ? "paragraf" : "teks",
-      opsi: OPSI_BIODATA[l] ?? null, wajib: true, urutan: akhir + i + 1,
+    const hasil = await Promise.all(label.map((l, n) => {
+      const f = tetap[n], urutan = n + 1;
+      if (f) return f.label === l && f.urutan === urutan ? { error: null } : db.from("form_field").update({ label: l, urutan }).eq("id", f.id);
+      return db.from("form_field").insert({
+        sekolah_id: sekolah.id, label: l, tipe: OPSI_BIODATA[l] ? "pilihan" : l === "Alamat lengkap" ? "paragraf" : "teks",
+        opsi: OPSI_BIODATA[l] ?? null, wajib: true, urutan,
+      });
     }));
-    if (baru.length) {
-      const { error } = await db.from("form_field").insert(baru);
-      if (error) return gagal(pesanDb(error));
-    }
+    const salah = hasil.find((h) => h.error)?.error;
+    if (salah) return gagal(pesanDb(salah));
   }
-  const { data: s } = await db.from("sekolah").select("daftar_ulang").eq("id", sekolah.id).single();
-  if (!s) return gagal("Gagal menyimpan. Coba lagi.");
-  const lama = (s.daftar_ulang ?? {}) as { aktif?: boolean };
-  const ubah = langsung
-    ? { daftar_ulang: { ...lama, aktif: false, langsung: true }, umumkan_pada: null }
-    : { daftar_ulang: { ...lama, langsung: false } };
-  const { error } = await db.from("sekolah").update(ubah).eq("id", sekolah.id);
+
+  if (!langsung && jalur_lama?.length) {
+    const { error } = await db.from("jalur").update({ aktif: true }).in("id", jalur_lama);
+    const reguler = jalur.find((j) => j.nama === "Reguler" && !jalur_lama.includes(j.id));
+    const { error: e2 } = reguler ? await db.from("jalur").update({ aktif: false }).eq("id", reguler.id) : { error: null };
+    if (error || e2) return gagal(pesanDb((error ?? e2)!));
+    simpanLama = undefined;
+  }
+
+  const du = { ...lama, langsung, grup: link, ...(langsung ? { aktif: false } : {}), ...(simpanLama ? { jalur_lama: simpanLama } : {}) };
+  const { error } = await db.from("sekolah").update({ daftar_ulang: du, ...(langsung ? { umumkan_pada: null } : {}) }).eq("id", sekolah.id);
   if (error) return gagal(pesanDb(error));
   tampilkan(sekolah.slug);
   revalidatePath("/admin");

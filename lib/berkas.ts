@@ -76,7 +76,7 @@ export async function keJpeg(sumber: ImageBitmap | HTMLCanvasElement, target: nu
 /** Foto dan PDF ukuran berapa pun dikecilkan di browser sebelum dikirim. */
 export async function kompres(file: File): Promise<File> {
   if (file.type === "application/pdf") {
-    if (file.size <= 500 * 1024) return file;
+    if (file.size <= 300 * 1024) return file;
     try {
       const kecil = await (await import("@/lib/kompres-pdf")).kompresPdf(file);
       return kecil.size < file.size ? kecil : file;

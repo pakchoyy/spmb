@@ -1,44 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { Galat, input, tombol } from "@/components/ui";
+import { ArrowDown, ArrowUp, Plus } from "lucide-react";
+import { Galat, Kolom, input, tombol } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
+import { TombolIkon } from "@/components/tombol-ikon";
 import { simpanMode } from "./actions";
+import { dariWib, keWib, type JalurAdmin } from "./jalur-form";
 
 const BERKAS = ["Kartu Keluarga", "Akta Kelahiran", "KTP Orang Tua", "Pas Foto Anak", "Ijazah TK/PAUD"];
-const BIODATA = ["Nama ayah", "Nama ibu", "Alamat lengkap", "Jenis kelamin", "Tempat lahir", "NIK anak", "Agama", "Asal sekolah/TK"];
+const BIODATA = ["Nama bapak", "Nama ibu", "Alamat lengkap", "Jenis kelamin", "Tempat lahir", "NIK anak", "Agama", "Asal sekolah/TK"];
 
-/** Daftar centang + tambah sendiri. Yang sudah tersimpan selalu ikut tampil, ditulis persis seperti di pengaturan. */
+/** Yang dicentang tampil di atas sesuai urutan di formulir dan bisa digeser; sisanya pilihan yang belum dipakai. */
 function Centang({ id, judul, bantu, saran, nilai, ubah, contoh, maks }: {
   id: string; judul: string; bantu: string; saran: string[]; nilai: string[]; ubah: (v: string[]) => void; contoh: string; maks: number;
 }) {
   const [baru, setBaru] = useState("");
-  const [pilihan, setPilihan] = useState(() => {
-    const kecil = nilai.map((n) => n.toLowerCase());
-    return [...nilai, ...saran.filter((s) => !kecil.includes(s.toLowerCase()))];
-  });
+  const [lepas, setLepas] = useState<string[]>([]);
+  const kecil = nilai.map((n) => n.toLowerCase());
+  const sisa = [...new Set([...saran, ...lepas])].filter((s) => !kecil.includes(s.toLowerCase()));
+  const penuh = nilai.length >= maks;
   function tambah() {
     const b = baru.trim();
-    if (!b) return;
-    const ada = pilihan.find((x) => x.toLowerCase() === b.toLowerCase());
-    if (!ada) setPilihan([...pilihan, b]);
-    if (!nilai.includes(ada ?? b)) ubah([...nilai, ada ?? b]);
+    if (!b || penuh) return;
+    if (!kecil.includes(b.toLowerCase())) ubah([...nilai, sisa.find((x) => x.toLowerCase() === b.toLowerCase()) ?? b]);
     setBaru("");
   }
+  const geser = (i: number, arah: 1 | -1) => { const v = [...nilai]; [v[i], v[i + arah]] = [v[i + arah], v[i]]; ubah(v); };
+  const kotak = (p: string) => (
+    <label className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
+      <input type="checkbox" className="size-5 shrink-0 accent-[var(--biru)]" checked={nilai.includes(p)} disabled={!nilai.includes(p) && penuh}
+        onChange={(e) => { if (e.target.checked) ubah([...nilai, p]); else { setLepas([...lepas, p]); ubah(nilai.filter((x) => x !== p)); } }} />
+      <span className="min-w-0 break-words">{p}</span>
+    </label>
+  );
   return (
     <fieldset id={id} className="scroll-mt-4 space-y-2 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
       <legend className="sr-only">{judul}</legend>
       <p className="font-bold">{judul}</p>
       <p className="text-sm text-neutral-600">{bantu}</p>
-      <ul>
-        {pilihan.map((p) => (
-          <li key={p}><label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" className="size-5 shrink-0 accent-[var(--biru)]" checked={nilai.includes(p)} disabled={!nilai.includes(p) && nilai.length >= maks}
-              onChange={(e) => ubah(e.target.checked ? [...nilai, p] : nilai.filter((x) => x !== p))} />{p}
-          </label></li>
+      <ol className="space-y-1.5">
+        {nilai.map((p, i) => (
+          <li key={p} className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-3 pr-1 ring-1 ring-black/5">
+            {kotak(p)}
+            <TombolIkon ikon={ArrowUp} label={`Naikkan ${p}`} disabled={i === 0} onClick={() => geser(i, -1)} />
+            <TombolIkon ikon={ArrowDown} label={`Turunkan ${p}`} disabled={i === nilai.length - 1} onClick={() => geser(i, 1)} />
+          </li>
         ))}
-      </ul>
+      </ol>
+      {sisa.length > 0 && <ul className="px-3">{sisa.map((p) => <li key={p} className="flex">{kotak(p)}</li>)}</ul>}
       <div className="flex gap-2">
         <input className={`${input} min-w-0`} value={baru} maxLength={60} placeholder={contoh} aria-label={`Tambah ${judul}`} onChange={(e) => setBaru(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tambah(); } }} />
@@ -48,19 +58,23 @@ function Centang({ id, judul, bantu, saran, nilai, ubah, contoh, maks }: {
   );
 }
 
-export default function ModeForm({ awal, berkas: b0, biodata: d0, banyakJalur, beda, bisaUbah }: {
-  awal: boolean; berkas: string[]; biodata: string[]; banyakJalur: boolean; beda: boolean; bisaUbah: boolean;
+export default function ModeForm({ awal, grup: g0, berkas: b0, biodata: d0, reguler, jalurLain, bisaUbah }: {
+  awal: boolean; grup: string; berkas: string[]; biodata: string[]; reguler: JalurAdmin | null; jalurLain: string[]; bisaUbah: boolean;
 }) {
   const [langsung, setLangsung] = useState(awal);
+  const [grup, setGrup] = useState(g0);
   // sekolah yang belum mengatur apa-apa langsung mendapat pilihan yang paling umum
   const [berkas, setBerkas] = useState(b0.length || awal ? b0 : BERKAS.slice(0, 2));
-  const [biodata, setBiodata] = useState(d0.length || awal ? d0 : BIODATA.slice(0, 3));
-  const [diubah, setDiubah] = useState(false);
+  const [biodata, setBiodata] = useState(d0.length || awal ? d0.map((x) => (x === "Nama ayah" && !d0.includes("Nama bapak") ? "Nama bapak" : x)) : BIODATA.slice(0, 3));
+  const [kuota, setKuota] = useState(reguler?.kuota?.toString() ?? "");
+  const [buka, setBuka] = useState(keWib(reguler?.buka ?? null));
+  const [tutup, setTutup] = useState(keWib(reguler?.tutup ?? null));
+  const kunci = !!reguler?.terkunci;
   const { pending, galat, jalankan } = useAksi();
   return (
     <form className="space-y-3" onSubmit={(e) => {
       e.preventDefault();
-      jalankan(() => simpanMode(langsung, langsung ? { berkas: beda && !diubah ? null : berkas, biodata } : undefined));
+      jalankan(() => simpanMode(langsung, grup, langsung ? { berkas, biodata, kuota, buka: dariWib(buka), tutup: dariWib(tutup) } : undefined));
     }}>
       <fieldset disabled={!bisaUbah || pending} className="space-y-3">
         <div className="grid gap-2 sm:grid-cols-2">
@@ -75,11 +89,25 @@ export default function ModeForm({ awal, berkas: b0, biodata: d0, banyakJalur, b
           ))}
         </div>
         {langsung ? (<>
-          <Centang id="mode-berkas" judul="1. Berkas yang diunggah" bantu={`Yang dicentang wajib diunggah di formulir${banyakJalur ? ", berlaku untuk semua jalur" : ""}.`} saran={BERKAS} nilai={berkas} ubah={(v) => { setBerkas(v); setDiubah(true); }} contoh="Berkas lain" maks={15} />
-          {beda && !diubah && <p className="rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm">Saat ini berkas tiap jalur berbeda. Kalau centang di atas diubah, semua jalur jadi sama. Untuk membedakan, atur di <a className="tautan" href="#jalur">Jalur dan kuota</a>.</p>}
-          <Centang id="mode-biodata" judul="2. Biodata yang diisi" bantu="Nama anak, tanggal lahir, dan WhatsApp sudah otomatis ada." saran={BIODATA} nilai={biodata} ubah={setBiodata} contoh="Isian lain" maks={40} />
-          <p className="text-sm text-neutral-600">Berlaku untuk pendaftaran berikutnya. Form daftar ulang ditutup dan jadwal pengumuman serentak dihapus.</p>
+          {jalurLain.length > 0 && <p className="rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm">Setelah disimpan, semua pendaftar baru masuk satu jalur, <b>Reguler</b>. Jalur {jalurLain.join(", ")} dimatikan; data pendaftarnya tetap ada.</p>}
+          <Centang id="mode-biodata" judul="1. Biodata yang diisi" bantu="Nama anak, tanggal lahir, dan WhatsApp sudah otomatis ada. Panah untuk mengubah urutan." saran={BIODATA} nilai={biodata} ubah={setBiodata} contoh="Isian lain" maks={40} />
+          <Centang id="mode-berkas" judul="2. Berkas yang diunggah" bantu="Yang dicentang wajib diunggah di formulir." saran={BERKAS} nilai={berkas} ubah={setBerkas} contoh="Berkas lain" maks={15} />
+          <div id="mode-kuota" className="scroll-mt-4 space-y-3 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
+            <p className="font-bold">3. Kuota dan tanggal (boleh kosong)</p>
+            {kunci && <p className="text-sm text-neutral-600">Sudah dibuka atau punya pendaftar, jadi tidak bisa diubah.</p>}
+            <Kolom label="Kuota siswa"><input className={input} inputMode="numeric" placeholder="Tanpa batas" disabled={kunci} value={kuota} onChange={(e) => setKuota(e.target.value.replace(/\D/g, ""))} /></Kolom>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} disabled={kunci} value={buka} onChange={(e) => setBuka(e.target.value)} /></Kolom>
+              <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} disabled={kunci} value={tutup} onChange={(e) => setTutup(e.target.value)} /></Kolom>
+            </div>
+          </div>
         </>) : <p className="text-sm text-neutral-600">Berkas diatur di <a className="tautan" href="#jalur">Jalur &amp; syarat berkas</a>. Form untuk anak yang diterima dibuka di bagian Daftar ulang.</p>}
+        <div id="mode-grup" className="scroll-mt-4 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
+          <Kolom label={`${langsung ? "4. " : ""}Link grup WhatsApp (boleh kosong)`} bantu={<span className="text-neutral-600">Tombol Gabung grup muncul hanya untuk anak yang sudah Diterima.</span>}>
+            <input className={input} inputMode="url" value={grup} maxLength={200} placeholder="https://chat.whatsapp.com/…" onChange={(e) => setGrup(e.target.value)} />
+          </Kolom>
+        </div>
+        {langsung && !awal && <p className="text-sm text-neutral-600">Form daftar ulang ditutup dan jadwal pengumuman serentak dihapus.</p>}
       </fieldset>
       <Galat>{galat}</Galat>
       {bisaUbah && <button className={tombol} disabled={pending}>{pending ? "Menyimpan…" : "Simpan"}</button>}

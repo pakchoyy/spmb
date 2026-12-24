@@ -30,7 +30,7 @@ function Daftar({ label, nilai, ubah, contoh, maks }: { label: string; nilai: st
 export default function DaftarUlangForm({ awal, bisaUbah }: { awal: PengaturanDaftarUlang; bisaUbah: boolean }) {
   const [f, setF] = useState({
     aktif: !!awal.aktif, tenggat: keLokal(awal.tenggat), info: awal.info ?? "",
-    isian: awal.isian?.length ? awal.isian : ["Ukuran seragam", "Nama ayah", "Nama ibu"],
+    isian: awal.isian?.length ? awal.isian : ["Ukuran seragam", "Nama bapak", "Nama ibu"],
     berkas: awal.berkas?.length ? awal.berkas : ["Akta kelahiran"],
   });
   const { pending, galat, jalankan } = useAksi();

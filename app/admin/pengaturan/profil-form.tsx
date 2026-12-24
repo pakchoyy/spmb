@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { Galat, Kolom, input, tombol } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
 import { simpanProfil } from "./actions";
@@ -21,7 +21,7 @@ export default function ProfilForm({ awal, bisaUbah }: { awal: Profil; bisaUbah:
   const [f, setF] = useState({
     nama: awal.nama, alamat: awal.alamat ?? "", warna: awal.warna_aksen, wa: awal.kontak_wa ?? "",
     peta: awal.peta_url ?? "", instagram: awal.instagram ?? "", format: awal.format_berkas, tampilKuota: awal.tampil_kuota, tampilDiBeranda: awal.tampil_di_beranda, tampilJumlah: awal.tampil_jumlah, akreditasi: awal.akreditasi ?? "",
-    keunggulan: [...awal.keunggulan, "", "", "", "", ""].slice(0, 5),
+    keunggulan: awal.keunggulan.length ? awal.keunggulan : [""],
   });
   const { pending, galat, tersimpan, jalankan } = useAksi();
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
@@ -63,21 +63,22 @@ export default function ProfilForm({ awal, bisaUbah }: { awal: Profil; bisaUbah:
         <Kolom label="Instagram"><input className={input} value={f.instagram} placeholder="@namasekolah" onChange={(e) => set({ instagram: e.target.value })} /></Kolom>
 
         <div>
-          <span className="text-sm font-semibold">Keunggulan sekolah (0–5)</span>
+          <span className="text-sm font-semibold">Keunggulan sekolah ({f.keunggulan.filter((k) => k.trim()).length}/10)</span>
           <div className="mt-1 space-y-2">
             {f.keunggulan.map((k, i) => (
               <input key={i} className={input} value={k} maxLength={120} placeholder={`Keunggulan ${i + 1}`}
                 onChange={(e) => set({ keunggulan: f.keunggulan.map((x, n) => (n === i ? e.target.value : x)) })} />
             ))}
           </div>
+          {f.keunggulan.length < 10 && <button type="button" className="btn btn-pil btn-lembut mt-2" onClick={() => set({ keunggulan: [...f.keunggulan, ""] })}><Plus className="size-4" aria-hidden />Tambah keunggulan</button>}
         </div>
 
         <div className="space-y-2 rounded-2xl bg-[var(--biru-muda)] p-4">
-          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5" checked={f.tampilKuota} onChange={(e) => set({ tampilKuota: e.target.checked })} />
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={f.tampilKuota} onChange={(e) => set({ tampilKuota: e.target.checked })} />
             <span><b>Tampilkan sisa kuota</b><span className="block text-sm text-neutral-600">Orang tua melihat &ldquo;tersisa 12&rdquo; di setiap jalur.</span></span></label>
-          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5" checked={f.tampilJumlah} onChange={(e) => set({ tampilJumlah: e.target.checked })} />
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={f.tampilJumlah} onChange={(e) => set({ tampilJumlah: e.target.checked })} />
             <span><b>Tampilkan jumlah pendaftar</b><span className="block text-sm text-neutral-600">Orang tua melihat &ldquo;120 calon siswa sudah mendaftar&rdquo;. Muncul setelah ada 5 pendaftar.</span></span></label>
-          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5" checked={f.tampilDiBeranda} onChange={(e) => set({ tampilDiBeranda: e.target.checked })} />
+          <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={f.tampilDiBeranda} onChange={(e) => set({ tampilDiBeranda: e.target.checked })} />
             <span><b>Tampilkan sekolah di beranda SPMB Zone</b><span className="block text-sm text-neutral-600">Nama dan logo ikut di deretan sekolah pengguna (hanya saat berlangganan).</span></span></label>
         </div>
         <div>

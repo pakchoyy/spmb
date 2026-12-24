@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import { Galat } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
 import { urlAset } from "@/lib/berkas";
@@ -99,20 +100,20 @@ export default function GambarForm({ logo, banner, bannerAtur, warna, galeri, bi
       </div>
 
       <div>
-        <h3 className="font-semibold">Galeri ({galeri.length}/6)</h3>
+        <h3 className="font-semibold">Galeri ({galeri.length}/12)</h3>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {galeri.map((g) => (
             <div key={g.id} className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={urlAset(g.path)!} alt="" loading="lazy" className="aspect-square w-full rounded-2xl object-cover ring-1 ring-black/10" />
               {bisaUbah && (
-                <button aria-label="Hapus foto" className="absolute right-1 top-1 size-7 rounded-full bg-black/70 text-white"
-                  onClick={() => hapus(g.id, () => hapusGambar("galeri", g.id))}>×</button>
+                <button aria-label="Hapus foto" className="absolute right-1 top-1 grid size-10 place-items-center rounded-full bg-black/70 text-white"
+                  onClick={() => hapus(g.id, () => hapusGambar("galeri", g.id))}><Trash2 className="size-4" aria-hidden /></button>
               )}
             </div>
           ))}
         </div>
-        {bisaUbah && galeri.length < 6 && <div className="mt-2"><Pilih jenis="galeri" label={`Tambah foto (bisa pilih ${6 - galeri.length} sekaligus)`} sisi={1280} aksi={aGaleri} maks={6 - galeri.length} /></div>}
+        {bisaUbah && galeri.length < 12 && <div className="mt-2"><Pilih jenis="galeri" label="Tambah foto" sisi={1280} aksi={aGaleri} maks={12 - galeri.length} /></div>}
         <Galat>{aGaleri.galat || aHapus.galat}</Galat>
       </div>
     </div>
