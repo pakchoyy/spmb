@@ -38,7 +38,6 @@ export default function DaftarUlangForm({ awal, bisaUbah }: { awal: PengaturanDa
 
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); jalankan(() => simpanDaftarUlang({ ...f, tenggat: f.tenggat ? `${f.tenggat}:00+07:00` : null })); }}>
-      {awal.langsung && <p className="rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm">Sekolah memakai cara <b>Langsung diterima</b>, jadi daftar ulang tidak diperlukan. Membuka daftar ulang akan mengganti cara penerimaan ke Seleksi dulu.</p>}
       <fieldset disabled={!bisaUbah || pending} className="space-y-4">
         <label className="flex items-start gap-3 rounded-2xl bg-[var(--mint-muda)] p-4">
           <input type="checkbox" className="mt-1 size-5" checked={f.aktif} onChange={(e) => set({ aktif: e.target.checked })} />

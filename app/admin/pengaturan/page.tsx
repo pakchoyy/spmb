@@ -48,6 +48,9 @@ export default async function Pengaturan() {
     db.rpc("status_saya"),
     db.rpc("ringkasan_saya"),
   ]);
+  const jalurAktif = (jalur ?? []).filter((j) => j.aktif);
+  const syaratAktif = (jalurAktif.length === 1 ? jalurAktif[0].syarat_berkas : []) as string[];
+  const biodata = (fields ?? []).map((f) => f.label as string);
   const du = (s?.daftar_ulang ?? {}) as PengaturanDaftarUlang;
   const ringkas = (rk ?? { total: 0, arsip: 0 }) as { total: number; arsip: number };
   const bisaUbah = ["trial", "aktif"].includes((st as { status: string } | null)?.status ?? "");
@@ -85,14 +88,16 @@ export default async function Pengaturan() {
         </Bagian>
         <Bagian id="prestasi" ikon={Trophy} warna="var(--kuning-muda)" judul="Prestasi siswa" bantu="Kartu prestasi di halaman sekolah."><PrestasiForm daftar={(s?.prestasi ?? []) as Prestasi[]} gerak={!!s?.prestasi_gerak} bisaUbah={bisaUbah} /></Bagian>
         <h2 className="px-1 pt-3 text-xs font-bold uppercase tracking-wider text-neutral-500"><span className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-[var(--biru)] text-[11px] text-white">2</span>Pendaftaran</h2>
-        <Bagian id="mode" ikon={UserCheck} warna="var(--mint-muda)" judul="Cara penerimaan" bantu={du.langsung ? "Sekarang: langsung diterima." : "Sekarang: seleksi dulu oleh admin."}><ModeForm key={String(!!du.langsung)} awal={!!du.langsung} bisaUbah={bisaUbah} /></Bagian>
+        <Bagian id="mode" ikon={UserCheck} warna="var(--mint-muda)" judul="Cara penerimaan" bantu={du.langsung ? "Sekarang: langsung diterima. Atur berkas dan biodata di sini." : "Sekarang: seleksi dulu oleh admin."}><ModeForm key={JSON.stringify([du.langsung, syaratAktif, biodata])} awal={!!du.langsung} berkas={syaratAktif} biodata={biodata} banyakJalur={jalurAktif.length > 1} bisaUbah={bisaUbah} /></Bagian>
         <Bagian id="jadwal" ikon={CalendarRange} warna="var(--biru-muda)" judul="Jadwal SPMB" bantu="Tahap pendaftaran sampai daftar ulang."><JadwalForm awal={(s?.jadwal ?? []) as Jadwal[]} bisaUbah={bisaUbah} /></Bagian>
-        <Bagian id="jalur" ikon={Route} warna="var(--mint-muda)" judul="Jalur & syarat berkas" bantu="Jalur (domisili, prestasi, …) dan berkas yang diunggah orang tua: KK, akta, dll."><JalurForm jalur={jalurAdmin} bisaUbah={bisaUbah} /></Bagian>
+        <Bagian id="jalur" ikon={Route} warna="var(--mint-muda)" judul="Jalur & syarat berkas" bantu="Jalur (domisili, prestasi, …) dan berkas yang diunggah orang tua: KK, akta, dll."><JalurForm key={JSON.stringify(syaratAktif)} jalur={jalurAdmin} bisaUbah={bisaUbah} /></Bagian>
         <Bagian id="form" ikon={ListPlus} warna="var(--ungu-muda)" judul="Pertanyaan formulir" bantu="Isian teks/pilihan tambahan, mis. nama orang tua, asal TK."><FieldForm fields={(fields ?? []) as FieldAdmin[]} bisaUbah={bisaUbah} /></Bagian>
+        {!du.langsung && <>
         <h2 className="px-1 pt-3 text-xs font-bold uppercase tracking-wider text-neutral-500"><span className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-[var(--biru)] text-[11px] text-white">3</span>Setelah pendaftaran</h2>
         <Bagian id="pengumuman" ikon={Megaphone} warna="var(--mint-muda)" judul="Pengumuman hasil" bantu="Langsung, atau serentak pada tanggal tertentu."><PengumumanForm key={s?.umumkan_pada ?? ""} awal={s?.umumkan_pada ?? null} bisaUbah={bisaUbah} /></Bagian>
-        <Bagian id="daftar-ulang" ikon={ClipboardCheck} warna="var(--kuning-muda)" judul="Daftar ulang" bantu="Form lanjutan untuk anak yang diterima."><DaftarUlangForm key={`${du.aktif}-${du.langsung}`} awal={du} bisaUbah={bisaUbah} /></Bagian>
-        <h2 className="px-1 pt-3 text-xs font-bold uppercase tracking-wider text-neutral-500"><span className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-[var(--biru)] text-[11px] text-white">4</span>Bagikan & arsip</h2>
+        <Bagian id="daftar-ulang" ikon={ClipboardCheck} warna="var(--kuning-muda)" judul="Daftar ulang" bantu="Form lanjutan untuk anak yang diterima."><DaftarUlangForm awal={du} bisaUbah={bisaUbah} /></Bagian>
+        </>}
+        <h2 className="px-1 pt-3 text-xs font-bold uppercase tracking-wider text-neutral-500"><span className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-[var(--biru)] text-[11px] text-white">{du.langsung ? 3 : 4}</span>Bagikan & arsip</h2>
         <Bagian id="qr" ikon={QrCode} warna="var(--oranye-muda)" judul="QR dan tautan" bantu="Untuk brosur, spanduk, atau grup WhatsApp."><Qr url={url} svg={svg} png={png} slug={sekolah.slug} /></Bagian>
         <Bagian id="arsip" ikon={Archive} warna="#eceff5" judul="Data tahun lalu" bantu="Arsipkan pendaftar untuk tahun ajaran baru."><ArsipForm slug={sekolah.slug} aktif={ringkas.total} arsip={ringkas.arsip} bisaUbah={bisaUbah} /></Bagian>
       </div>

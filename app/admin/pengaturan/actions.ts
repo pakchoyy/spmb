@@ -276,9 +276,51 @@ export async function simpanDaftarUlang(f: { aktif: boolean; tenggat: string | n
   return { ok: true };
 }
 
-/** Cara penerimaan: langsung diterima setelah berkas lengkap, atau seleksi oleh admin. */
-export async function simpanMode(langsung: boolean): Promise<Hasil> {
+const OPSI_BIODATA: Record<string, string[]> = {
+  "Jenis kelamin": ["Laki-laki", "Perempuan"],
+  Agama: ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu", "Lainnya"],
+};
+
+/**
+ * Cara penerimaan: langsung diterima setelah berkas lengkap, atau seleksi oleh admin.
+ * `isi` = berkas dan biodata yang dicentang; berkas null bila sekolah memakai beberapa jalur (diatur per jalur).
+ */
+export async function simpanMode(langsung: boolean, isi?: { berkas: string[] | null; biodata: string[] }): Promise<Hasil> {
   const { db, sekolah } = await wajibAdmin();
+  const daftar = (xs: string[], maks: number) => [...new Set(xs.map((x) => bersih(String(x), 60)).filter(Boolean))].slice(0, maks);
+  if (isi?.berkas) {
+    const syarat = daftar(isi.berkas, 15);
+    const { data: jalur } = await db.from("jalur").select("id,nama,aktif");
+    const aktif = (jalur ?? []).filter((j) => j.aktif);
+    if (aktif.length > 1) return gagal("Sekolah memakai beberapa jalur. Atur berkas di bagian Jalur & syarat berkas.");
+    const pakai = aktif[0] ?? jalur?.find((j) => j.nama === "Reguler");
+    if (pakai || syarat.length) {
+      const { error } = pakai
+        ? await db.from("jalur").update({ syarat_berkas: syarat, aktif: true }).eq("id", pakai.id)
+        : await db.from("jalur").insert({ sekolah_id: sekolah.id, nama: "Reguler", aktif: true, syarat_berkas: syarat });
+      if (error) return gagal(pesanDb(error));
+    }
+  }
+  if (isi) {
+    // label isian boleh sampai 80 huruf di bagian Pertanyaan formulir
+    const label = [...new Set(isi.biodata.map((x) => bersih(String(x), 80)).filter(Boolean))].slice(0, 40);
+    const { data: lama, error: e0 } = await db.from("form_field").select("id,label,urutan");
+    if (e0) return gagal(pesanDb(e0));
+    const buang = lama.filter((f) => !label.includes(f.label)).map((f) => f.id);
+    if (buang.length) {
+      const { error } = await db.from("form_field").delete().in("id", buang);
+      if (error) return gagal(pesanDb(error));
+    }
+    const akhir = Math.max(0, ...lama.map((f) => f.urutan as number));
+    const baru = label.filter((l) => !lama.some((f) => f.label === l)).map((l, i) => ({
+      sekolah_id: sekolah.id, label: l, tipe: OPSI_BIODATA[l] ? "pilihan" : l === "Alamat lengkap" ? "paragraf" : "teks",
+      opsi: OPSI_BIODATA[l] ?? null, wajib: true, urutan: akhir + i + 1,
+    }));
+    if (baru.length) {
+      const { error } = await db.from("form_field").insert(baru);
+      if (error) return gagal(pesanDb(error));
+    }
+  }
   const { data: s } = await db.from("sekolah").select("daftar_ulang").eq("id", sekolah.id).single();
   if (!s) return gagal("Gagal menyimpan. Coba lagi.");
   const lama = (s.daftar_ulang ?? {}) as { aktif?: boolean };

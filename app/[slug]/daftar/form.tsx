@@ -37,7 +37,8 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
     // jalur dari tombol "Daftar jalur ini" di halaman sekolah
     // dibaca di klien agar halaman bisa di-cache (ISR)
     const jalurAwal = new URLSearchParams(window.location.search).get("jalur");
-    const pilih = jalurAwal && sekolah.jalur.some((j) => j.id === jalurAwal) ? { jalur: jalurAwal } : {};
+    const pilih = jalurAwal && sekolah.jalur.some((j) => j.id === jalurAwal) ? { jalur: jalurAwal }
+      : sekolah.jalur.length === 1 ? { jalur: sekolah.jalur[0].id } : {};
     if (dr) setD({ ...KOSONG, ...dr, ...pilih });
     else setD({ ...KOSONG, ...(waLama ? { wa: waLama } : {}), ...pilih });
     if (rg) setTerkirim(rg);
@@ -146,7 +147,7 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
 
       <div className="mt-5 space-y-4">
         {nama === "Data anak" && (<>
-          {sekolah.jalur.length > 0 && (
+          {sekolah.jalur.length > 1 && (
             <fieldset>
               <legend className="mb-1 text-sm font-semibold">Pilih jalur pendaftaran</legend>
               <div className="grid grid-cols-2 gap-2">
