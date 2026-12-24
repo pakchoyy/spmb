@@ -24,7 +24,7 @@ export default function AsistenAdmin({ langsung }: { langsung: boolean }) {
       { ikon: UserCheck, judul: "Langsung diterima atau seleksi", teks: langsung ? "Sekarang: langsung diterima." : "Sekarang: seleksi dulu.", href: `${p}#mode` },
       { ikon: FileUp, judul: "Berkas yang wajib diunggah", teks: "KK, akta, pas foto, dan lainnya.", href: langsung ? `${p}#mode-berkas` : `${p}#jalur` },
       { ikon: ListPlus, judul: "Biodata yang diisi", teks: "Nama ayah, nama ibu, alamat, dan lainnya.", href: langsung ? `${p}#mode-biodata` : `${p}#form` },
-      { ikon: Route, judul: "Kuota dan tanggal buka-tutup", teks: "Diatur di setiap jalur.", href: `${p}#jalur` },
+      { ikon: Route, judul: "Kuota dan tanggal buka-tutup", teks: "Diatur per jalur: domisili, prestasi, dan lainnya.", href: `${p}#jalur` },
     ] },
     { judul: "Data pendaftar", isi: [
       { ikon: UserPlus, judul: "Isikan pendaftar dari sekolah", teks: "Untuk orang tua yang datang langsung.", href: "/admin/pendaftar/baru" },
@@ -53,8 +53,8 @@ export default function AsistenAdmin({ langsung }: { langsung: boolean }) {
   return (
     <div className="print:hidden">
       <button type="button" onClick={buka} aria-haspopup="dialog" aria-label="Bantuan"
-        className={`fixed bottom-24 right-4 z-20 flex h-14 items-center gap-2 rounded-full bg-[var(--kuning)] font-bold text-[#1b1b1b] shadow-lg shadow-black/20 transition active:scale-95 lg:bottom-6 lg:right-6 ${pernah ? "w-14 justify-center" : "asisten-denyut px-5"}`}>
-        <LifeBuoy className="size-6" aria-hidden />{!pernah && "Bantuan"}
+        className={`fixed bottom-20 right-3 z-20 mb-[env(safe-area-inset-bottom)] grid size-11 place-items-center rounded-full bg-[var(--kuning)] text-[#1b1b1b] shadow-md shadow-black/20 transition active:scale-95 lg:bottom-6 lg:right-6 ${pernah ? "" : "asisten-denyut"}`}>
+        <LifeBuoy className="size-5" aria-hidden />
       </button>
       <dialog ref={dialog} aria-labelledby="asisten-judul" onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
         className="asisten m-0 mx-auto mt-auto max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-0 text-[var(--foreground)] shadow-2xl lg:mb-6 lg:mr-6 lg:rounded-3xl">

@@ -65,7 +65,6 @@ export default function Unggah({ slug, nomor, tglLahir, syarat, sudah, format, o
           {galat[j] && <p role="alert" className="mt-1 text-sm text-red-700">{galat[j]}</p>}
         </div>
       ))}
-      <p className="text-sm text-neutral-600">Format {format.join(", ").toUpperCase()}. Foto boleh ukuran berapa pun, otomatis dikecilkan.{format.includes("pdf") && " PDF maksimal 2 MB."}</p>
       {onSelesai && (
         <button type="button" onClick={onSelesai} disabled={sibuk !== null}
           className="btn h-12 w-full text-white" style={{ background: "var(--aksen)" }}>

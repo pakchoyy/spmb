@@ -76,7 +76,7 @@ export default function ModeForm({ awal, berkas: b0, biodata: d0, banyakJalur, b
         </div>
         {langsung ? (<>
           <Centang id="mode-berkas" judul="1. Berkas yang diunggah" bantu={`Yang dicentang wajib diunggah di formulir${banyakJalur ? ", berlaku untuk semua jalur" : ""}.`} saran={BERKAS} nilai={berkas} ubah={(v) => { setBerkas(v); setDiubah(true); }} contoh="Berkas lain" maks={15} />
-          {beda && !diubah && <p className="rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm">Saat ini berkas tiap jalur berbeda. Kalau centang di atas diubah, semua jalur jadi sama. Untuk membedakan, atur di <a className="tautan" href="#jalur">Jalur &amp; syarat berkas</a>.</p>}
+          {beda && !diubah && <p className="rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm">Saat ini berkas tiap jalur berbeda. Kalau centang di atas diubah, semua jalur jadi sama. Untuk membedakan, atur di <a className="tautan" href="#jalur">Jalur dan kuota</a>.</p>}
           <Centang id="mode-biodata" judul="2. Biodata yang diisi" bantu="Nama anak, tanggal lahir, dan WhatsApp sudah otomatis ada." saran={BIODATA} nilai={biodata} ubah={setBiodata} contoh="Isian lain" maks={40} />
           <p className="text-sm text-neutral-600">Berlaku untuk pendaftaran berikutnya. Form daftar ulang ditutup dan jadwal pengumuman serentak dihapus.</p>
         </>) : <p className="text-sm text-neutral-600">Berkas diatur di <a className="tautan" href="#jalur">Jalur &amp; syarat berkas</a>. Form untuk anak yang diterima dibuka di bagian Daftar ulang.</p>}

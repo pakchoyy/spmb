@@ -34,7 +34,7 @@ export default function BerkasList({ id, bisaUbah, syarat, berkas }: { id: strin
       try {
         const kecil = await kompres(f).catch((e: Error) => e);
         if (kecil instanceof Error) return { ok: false, pesan: kecil.message };
-        if (kecil.size > MAKS_BYTE) return { ok: false, pesan: "PDF maksimal 2 MB. Foto dokumennya saja, nanti otomatis dikecilkan." };
+        if (kecil.size > MAKS_BYTE) return { ok: false, pesan: "Berkas terlalu besar. Foto dokumennya saja." };
         const izin = await mintaUnggahAdmin(id, j, kecil.type, kecil.size);
         if (!izin.ok) return izin;
         const { error } = await supabaseBrowser().storage.from("berkas")
@@ -77,7 +77,6 @@ export default function BerkasList({ id, bisaUbah, syarat, berkas }: { id: strin
             <input id="berkas-lain" className={`${input} min-w-0`} value={lain} maxLength={80} placeholder="Contoh: Kartu Keluarga" onChange={(e) => setLain(e.target.value)} />
             {Pilih({ j: lain.trim(), label: "Pilih file", mati: !lain.trim() })}
           </div>
-          <p className="text-sm text-neutral-600">Foto otomatis dikecilkan. PDF maksimal 2 MB.</p>
         </div>
       )}
       <Galat>{aksi.galat}</Galat>

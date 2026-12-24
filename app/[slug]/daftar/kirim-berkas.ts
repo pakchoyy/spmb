@@ -6,7 +6,7 @@ import { mintaUnggah, selesaiUnggah, unggahBerkas } from "./actions";
 export async function siapkanBerkas(f: File, format: string[]): Promise<File> {
   const kecil = await kompres(f);
   if (!format.some((x) => MIME[x] === kecil.type)) throw new Error(`Format berkas harus ${format.join(", ").toUpperCase()}.`);
-  if (kecil.size > MAKS_BYTE) throw new Error("PDF maksimal 2 MB. Foto dokumennya saja, nanti otomatis dikecilkan.");
+  if (kecil.size > MAKS_BYTE) throw new Error("Berkas terlalu besar. Foto dokumennya saja.");
   return kecil;
 }
 

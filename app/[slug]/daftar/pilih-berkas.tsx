@@ -59,7 +59,6 @@ export default function PilihBerkas({ syarat, format, berkas, ubah }: {
           </div>
         );
       })}
-      <p className="text-sm text-neutral-600">Foto boleh ukuran berapa pun, otomatis dikecilkan.{format.includes("pdf") && " PDF maksimal 2 MB."}</p>
     </div>
   );
 }

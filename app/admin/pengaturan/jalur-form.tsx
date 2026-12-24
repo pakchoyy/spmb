@@ -15,15 +15,21 @@ const NAMA = ["Reguler", "Domisili", "Afirmasi", "Prestasi", "Mutasi"];
 const keWib = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 16) : "");
 const dariWib = (v: string) => (v ? `${v}:00+07:00` : "");
 
-function Baris({ j, nama, bisaUbah, dipakai }: { j?: JalurAdmin; nama?: string; bisaUbah: boolean; dipakai: string[] }) {
+function Baris({ j, bisaUbah, dipakai, langsung }: { j?: JalurAdmin; bisaUbah: boolean; dipakai: string[]; langsung: boolean }) {
   const [f, setF] = useState({
-    nama: j?.nama ?? nama ?? NAMA.find((n) => !dipakai.includes(n)) ?? "Domisili",
+    nama: j?.nama ?? NAMA.find((n) => !dipakai.includes(n)) ?? "Domisili",
     aktif: j?.aktif ?? true, kuota: j?.kuota?.toString() ?? "", buka: keWib(j?.buka ?? null), tutup: keWib(j?.tutup ?? null),
     syarat: (j?.syarat_berkas ?? []).join("\n"),
   });
   const { pending, galat, tersimpan, jalankan } = useAksi();
   const terkunci = j?.terkunci ?? false;
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
+
+  const syarat = (
+    <Kolom label="Syarat berkas (satu per baris)" bantu={<span className="text-neutral-600">Contoh: Kartu Keluarga, Akta Kelahiran. Setelah mengisi formulir, orang tua diminta memotret/mengunggah setiap berkas ini dari HP.</span>}>
+      <textarea className="min-h-24 w-full rounded-xl border border-neutral-300 bg-white p-3 outline-none focus:border-[var(--biru)] focus:ring-4 focus:ring-[var(--biru-muda)]" value={f.syarat} onChange={(e) => set({ syarat: e.target.value })} />
+    </Kolom>
+  );
 
   return (
     <form className="space-y-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5" onSubmit={(e) => {
@@ -44,9 +50,12 @@ function Baris({ j, nama, bisaUbah, dipakai }: { j?: JalurAdmin; nama?: string; 
           <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.buka} onChange={(e) => set({ buka: e.target.value })} /></Kolom>
           <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.tutup} onChange={(e) => set({ tutup: e.target.value })} /></Kolom>
         </div>
-        <Kolom label="Syarat berkas (satu per baris)" bantu={<span className="text-neutral-600">Contoh: Kartu Keluarga, Akta Kelahiran. Setelah mengisi formulir, orang tua diminta memotret/mengunggah setiap berkas ini dari HP (JPG/PNG/PDF). Foto otomatis dikecilkan, PDF maksimal 2 MB.</span>}>
-          <textarea className="min-h-24 w-full rounded-xl border border-neutral-300 bg-white p-3 outline-none focus:border-[var(--biru)] focus:ring-4 focus:ring-[var(--biru-muda)]" value={f.syarat} onChange={(e) => set({ syarat: e.target.value })} />
-        </Kolom>
+        {langsung ? (
+          <details className="rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
+            <summary className="cursor-pointer text-sm font-semibold">Berkas jalur ini berbeda? ({f.syarat.split("\n").filter((x) => x.trim()).length} berkas)</summary>
+            <div className="mt-3">{syarat}</div>
+          </details>
+        ) : syarat}
       </fieldset>
       <Galat>{galat}</Galat>
       {tersimpan && <p className="text-sm font-semibold text-green-700">Tersimpan ✓</p>}
@@ -63,16 +72,21 @@ function Baris({ j, nama, bisaUbah, dipakai }: { j?: JalurAdmin; nama?: string; 
   );
 }
 
-export default function JalurForm({ jalur, bisaUbah }: { jalur: JalurAdmin[]; bisaUbah: boolean }) {
+export default function JalurForm({ jalur, bisaUbah, langsung }: { jalur: JalurAdmin[]; bisaUbah: boolean; langsung: boolean }) {
   const dipakai = jalur.map((j) => j.nama);
   return (
     <div className="space-y-3">
       <div className="space-y-1 rounded-2xl bg-[var(--biru-muda)] p-3 text-sm text-[var(--biru-tua)]">
-        <p><b>Di sinilah berkas diatur.</b> Setiap jalur punya daftar &ldquo;Syarat berkas&rdquo; yang wajib diunggah orang tua.</p>
-        <p>Tidak memakai jalur? Pilih jalur <b>Reguler</b> supaya tetap bisa meminta berkas. Tanpa jalur, formulir hanya berisi isian teks.</p>
+        {langsung ? (<>
+          <p>Jalur membagi pendaftar per kelompok, masing-masing punya <b>kuota</b> dan <b>tanggal buka-tutup</b> sendiri.</p>
+          <p>Tidak memakai jalur? Cukup satu jalur <b>Reguler</b>, matikan centang Aktif di jalur lain. Berkas sudah diatur di <a className="tautan" href="#mode">Cara penerimaan</a>.</p>
+        </>) : (<>
+          <p><b>Di sinilah berkas diatur.</b> Setiap jalur punya daftar &ldquo;Syarat berkas&rdquo; yang wajib diunggah orang tua.</p>
+          <p>Tidak memakai jalur? Pilih jalur <b>Reguler</b> supaya tetap bisa meminta berkas. Tanpa jalur, formulir hanya berisi isian teks.</p>
+        </>)}
       </div>
-      {jalur.map((j) => <Baris key={`${j.id}-${j.nama}`} j={j} bisaUbah={bisaUbah} dipakai={dipakai} />)}
-      {bisaUbah && dipakai.length < NAMA.length && <Baris key={`baru-${dipakai.length}`} bisaUbah dipakai={dipakai} />}
+      {jalur.map((j) => <Baris key={`${j.id}-${j.nama}`} j={j} bisaUbah={bisaUbah} dipakai={dipakai} langsung={langsung} />)}
+      {bisaUbah && dipakai.length < NAMA.length && <Baris key={`baru-${dipakai.length}`} bisaUbah dipakai={dipakai} langsung={langsung} />}
     </div>
   );
 }

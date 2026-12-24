@@ -50,31 +50,52 @@ export const pesanError = (m?: string) => PESAN_ERROR[m ?? ""] ?? "Terjadi kesal
 
 const TARGET_BYTE = 350 * 1024; // supaya penyimpanan sekolah tidak cepat penuh
 
-/** Foto ukuran berapa pun dikecilkan di browser sampai sekitar 350 KB; PDF dibiarkan. */
+/**
+ * Ubah gambar ke JPEG sampai muat `target` byte (atau sekecil mungkin).
+ * Mutu diturunkan dulu, ukuran belakangan, supaya tulisan kecil di KK/akta tetap terbaca.
+ */
+export async function keJpeg(sumber: ImageBitmap | HTMLCanvasElement, target: number): Promise<{ blob: Blob; w: number; h: number }> {
+  let hasil: { blob: Blob; w: number; h: number } | null = null;
+  for (const [sisi, mutu] of [[1600, 0.75], [1600, 0.6], [1600, 0.5], [1280, 0.5], [1024, 0.5], [900, 0.35]]) {
+    const skala = Math.min(1, sisi / Math.max(sumber.width, sumber.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(sumber.width * skala);
+    c.height = Math.round(sumber.height * skala);
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#fff"; // bagian transparan jadi putih, bukan hitam
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(sumber, 0, 0, c.width, c.height);
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", mutu));
+    if (blob) hasil = { blob, w: c.width, h: c.height };
+    if (blob && blob.size <= target) break;
+  }
+  if (!hasil) throw new Error("Berkas tidak bisa dikecilkan. Coba foto ulang.");
+  return hasil;
+}
+
+/** Foto dan PDF ukuran berapa pun dikecilkan di browser sebelum dikirim. */
 export async function kompres(file: File): Promise<File> {
+  if (file.type === "application/pdf") {
+    if (file.size <= 500 * 1024) return file;
+    try {
+      const kecil = await (await import("@/lib/kompres-pdf")).kompresPdf(file);
+      return kecil.size < file.size ? kecil : file;
+    } catch (e) {
+      if (file.size <= MAKS_BYTE) return file; // tetap muat apa adanya
+      if (e instanceof Error && e.message.startsWith("Halaman PDF")) throw e;
+      throw new Error("PDF ini tidak bisa dibuka. Foto dokumennya saja.");
+    }
+  }
   if (!file.type.startsWith("image/")) return file;
   const bmp = await createImageBitmap(file).catch(() => null);
   if (!bmp) {
     // format yang tidak bisa dibaca browser (mis. HEIC di sebagian HP)
     if (file.size <= MAKS_BYTE) return file;
-    throw new Error("Foto ini tidak bisa dikecilkan otomatis. Pakai tombol Ambil foto, atau kirim tangkapan layarnya.");
+    throw new Error("Foto ini tidak bisa dibaca. Pakai tombol Ambil foto, atau kirim tangkapan layarnya.");
   }
-  // mutu diturunkan dulu, ukuran belakangan, supaya tulisan kecil di KK/akta tetap terbaca
-  let blob: Blob | null = null;
-  for (const [sisi, mutu] of [[1600, 0.75], [1600, 0.6], [1600, 0.5], [1280, 0.5], [1024, 0.5]]) {
-    const skala = Math.min(1, sisi / Math.max(bmp.width, bmp.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(bmp.width * skala);
-    c.height = Math.round(bmp.height * skala);
-    const g = c.getContext("2d")!;
-    g.fillStyle = "#fff"; // bagian transparan jadi putih, bukan hitam
-    g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(bmp, 0, 0, c.width, c.height);
-    blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", mutu));
-    if (blob && blob.size <= TARGET_BYTE) break;
-  }
+  const { blob } = await keJpeg(bmp, TARGET_BYTE);
   bmp.close();
-  if (!blob || (blob.size >= file.size && file.size <= MAKS_BYTE)) return file;
+  if (blob.size >= file.size && file.size <= MAKS_BYTE) return file;
   return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
 }
 
