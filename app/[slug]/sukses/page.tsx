@@ -25,7 +25,7 @@ export default async function Sukses({ params, searchParams }: {
       <div className="muncul pt-4 text-center print:hidden">
         <CheckCircle2 className="mx-auto size-14 text-[var(--mint)]" aria-hidden />
         <h1 className="mt-2 font-serif text-2xl font-bold">Pendaftaran terkirim!</h1>
-        <p className="mt-1 text-neutral-600">{langsung ? "Kalau semua berkas sudah diunggah, anak Anda langsung diterima. Ketuk Cek status untuk mengunduh kartu diterima." : "Simpan bukti ini. Sekolah akan menghubungi Anda lewat WhatsApp."}</p>
+        <p className="mt-1 text-neutral-600">{langsung ? "Kalau semua berkas sudah diunggah, anak Anda langsung diterima. Ketuk Cek status untuk mengunduh kartu diterima." : "Simpan bukti ini. Sekolah akan menghubungi Anda lewat WhatsApp. Berkas yang belum diunggah bisa disusulkan lewat Cek status."}</p>
       </div>
 
       {/* Kartu tiket: bentuk gerbang di atas, sobekan di tengah. */}

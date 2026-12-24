@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { normalWa, type SekolahPublik } from "@/lib/berkas";
 import { kirimPendaftaran } from "./actions";
 import Unggah from "./unggah";
+import PilihBerkas from "./pilih-berkas";
+import { kirimBerkas } from "./kirim-berkas";
 import { Check, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import TeksBesar from "@/components/teks-besar";
 
 type Draft = { step: number; jalur: string; namaAnak: string; tglLahir: string; wa: string; isian: Record<string, string>; setuju: boolean };
-type Terkirim = { nomor: string; tglLahir: string };
+type Terkirim = { nomor: string; tglLahir: string; syarat?: string[]; sudah?: string[] };
 const KOSONG: Draft = { step: 0, jalur: "", namaAnak: "", tglLahir: "", wa: "", isian: {}, setuju: false };
 
 const baca = <T,>(k: string): T | null => {
@@ -26,6 +28,10 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
   const [galat, setGalat] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // berkas dipilih di langkah "Berkas", dikirim setelah data tersimpan (tidak ikut draf: File tidak bisa disimpan)
+  const [berkas, setBerkas] = useState<Record<string, File>>({});
+  const [susul, setSusul] = useState(false);
+  const [proses, setProses] = useState("");
   const siap = useRef(false);
 
   // pulihkan draf dan pendaftaran yang belum selesai unggah (sinyal putus / HP tertutup)
@@ -59,26 +65,31 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
 
   const jalur = sekolah.jalur.find((j) => j.id === d.jalur);
   const syarat = jalur?.syarat_berkas ?? [];
-  const langkah = ["Data anak", ...(sekolah.form.length ? ["Data tambahan"] : []), "Tinjau"];
+  const langkah = ["Data anak", ...(sekolah.form.length ? ["Biodata"] : []), ...(syarat.length ? ["Berkas"] : []), "Kirim"];
+  const step = Math.min(d.step, langkah.length - 1); // draf lama bisa menunjuk langkah yang sudah tidak ada
+  const kurang = syarat.filter((j) => !berkas[j]);
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
 
   function valid(): string {
-    const nama = langkah[d.step];
+    const nama = langkah[step];
     if (nama === "Data anak") {
       if (sekolah.jalur.length && !d.jalur) return "Pilih jalur pendaftaran.";
       if (d.namaAnak.trim().length < 2) return "Isi nama lengkap anak.";
       if (!d.tglLahir) return "Isi tanggal lahir anak.";
       if (!normalWa(d.wa)) return "Isi nomor WhatsApp orang tua yang benar.";
     }
-    if (nama === "Data tambahan") {
+    if (nama === "Berkas" && kurang.length && !susul) return `Unggah dulu: ${kurang.join(", ")}.`;
+    if (nama === "Biodata") {
       const f = sekolah.form.find((x) => x.wajib && !d.isian[x.id]?.trim());
       if (f) return `Isi "${f.label}".`;
     }
     return "";
   }
-  const lanjut = () => { const e = valid(); setGalat(e); if (!e) set({ step: d.step + 1 }); };
+  const lanjut = () => { const e = valid(); setGalat(e); if (!e) { set({ step: step + 1 }); window.scrollTo(0, 0); } };
 
   function kirim() {
+    // halaman sempat ditutup: isian kembali dari draf, tetapi berkas harus dipilih lagi
+    if (kurang.length && !susul) { set({ step: langkah.indexOf("Berkas") }); return setGalat(`Pilih lagi berkasnya: ${kurang.join(", ")}.`); }
     if (!d.setuju) return setGalat("Centang persetujuan privasi untuk melanjutkan.");
     if (sitekey && !token) return setGalat("Selesaikan verifikasi di atas.");
     setGalat("");
@@ -89,11 +100,21 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
           isian: d.isian, setuju: d.setuju, turnstile: token,
         });
         if (!r.ok) return setGalat(r.pesan);
-        const t = { nomor: r.nomor!, tglLahir: d.tglLahir };
+        const nomor = r.nomor!, sudah: string[] = [];
+        const catat = () => { const t = { nomor, tglLahir: d.tglLahir, syarat, sudah: [...sudah] }; simpan(kr, t); return t; };
         hapus(kd);
         simpan("yukmasuk:wa", d.wa);
-        if (syarat.length) { simpan(kr, t); setTerkirim(t); } else selesai(t.nomor);
+        const pilihan = syarat.filter((j) => berkas[j]);
+        if (pilihan.length) catat();
+        for (const [i, j] of pilihan.entries()) {
+          setProses(`Mengunggah berkas ${i + 1} dari ${pilihan.length}…`);
+          // satu berkas gagal tidak menghentikan yang lain; sisanya bisa diulang di layar berikutnya
+          try { await kirimBerkas(sekolah.slug, nomor, d.tglLahir, j, berkas[j]); sudah.push(j); catat(); } catch {}
+        }
+        setProses("");
+        if (sudah.length < pilihan.length) setTerkirim(catat()); else selesai(nomor);
       } catch {
+        setProses("");
         setGalat("Koneksi terputus. Data Anda aman di HP ini, coba kirim lagi.");
       }
     });
@@ -119,28 +140,28 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
           <p className="flex items-center gap-2 font-bold text-[#0b6b52]"><CheckCircle2 className="size-5" aria-hidden />Data terkirim</p>
           <p className="mt-2 text-sm text-neutral-600">Nomor pendaftaran</p>
           <p className="font-mono text-2xl font-bold tracking-wider">{terkirim.nomor}</p>
-          <p className="mt-2 text-sm">Satu langkah lagi: unggah berkas di bawah ini.</p>
+          <p className="mt-2 text-sm">Data sudah aman. Berkas yang bertanda <b>Belum</b> tolong diunggah lagi.</p>
         </div>
-        <Unggah slug={sekolah.slug} nomor={terkirim.nomor} tglLahir={terkirim.tglLahir} syarat={syarat}
-          sudah={[]} format={sekolah.format_berkas} onSelesai={() => selesai(terkirim.nomor)} />
+        <Unggah slug={sekolah.slug} nomor={terkirim.nomor} tglLahir={terkirim.tglLahir} syarat={terkirim.syarat ?? syarat}
+          sudah={terkirim.sudah ?? []} format={sekolah.format_berkas} onSelesai={() => selesai(terkirim.nomor)} />
       </main></div>
     );
   }
 
-  const nama = langkah[d.step];
+  const nama = langkah[step];
   return (
     <div style={gaya}>{kepala}
     <main className="mx-auto -mt-3 max-w-md px-4 pb-28">
       <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5">
       <h1 className="font-serif text-xl font-bold">Formulir pendaftaran</h1>
-      <ol className="mt-4 flex items-start" aria-label={`Langkah ${d.step + 1} dari ${langkah.length}`}>
+      <ol className="mt-4 flex items-start" aria-label={`Langkah ${step + 1} dari ${langkah.length}`}>
         {langkah.map((l, i) => (
           <li key={l} className="flex flex-1 flex-col items-center gap-1 text-center text-xs font-semibold">
-            <span className={`grid size-8 place-items-center rounded-full text-sm font-bold ${i <= d.step ? "text-white" : "bg-neutral-200 text-neutral-500"}`}
-              style={i <= d.step ? { background: "var(--aksen)" } : undefined} aria-current={i === d.step ? "step" : undefined}>
-              {i < d.step ? <Check className="size-4" aria-hidden /> : i + 1}
+            <span className={`grid size-8 place-items-center rounded-full text-sm font-bold ${i <= step ? "text-white" : "bg-neutral-200 text-neutral-500"}`}
+              style={i <= step ? { background: "var(--aksen)" } : undefined} aria-current={i === step ? "step" : undefined}>
+              {i < step ? <Check className="size-4" aria-hidden /> : i + 1}
             </span>
-            <span className={i === d.step ? "" : "text-neutral-500"}>{l}</span>
+            <span className={i === step ? "" : "text-neutral-500"}>{l}</span>
           </li>
         ))}
       </ol>
@@ -160,7 +181,7 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
               </div>
             </fieldset>
           )}
-          {syarat.length > 0 && <p className="rounded-xl bg-[var(--kuning-muda)] p-3 text-sm"><b>Siapkan berkas:</b> {syarat.join(", ")}. Diunggah setelah data dikirim.</p>}
+          {syarat.length > 0 && <p className="rounded-xl bg-[var(--kuning-muda)] p-3 text-sm"><b>Siapkan berkas:</b> {syarat.join(", ")}. Difoto di langkah Berkas.</p>}
           <label className="block"><span className="mb-1 block text-sm font-semibold">Nama lengkap anak</span>
             <input className={input} placeholder="Contoh: Budi Santoso" value={d.namaAnak} maxLength={100} autoComplete="off" onChange={(e) => set({ namaAnak: e.target.value })} /></label>
           <label className="block"><span className="mb-1 block text-sm font-semibold">Tanggal lahir anak</span>
@@ -170,7 +191,17 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
             <span className="mt-1 block text-sm text-neutral-600">Sekolah akan menghubungi Anda lewat nomor ini.</span></label>
         </>)}
 
-        {nama === "Data tambahan" && sekolah.form.map((f) => (
+        {nama === "Berkas" && (<>
+          <PilihBerkas syarat={syarat} format={sekolah.format_berkas} berkas={berkas} ubah={(j, f) => { setGalat(""); setBerkas((x) => ({ ...x, [j]: f })); }} />
+          {kurang.length > 0 && (
+            <label className="flex items-start gap-3 text-sm">
+              <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={susul} onChange={(e) => setSusul(e.target.checked)} />
+              <span>Berkas belum ada, saya susulkan lewat halaman Cek status.</span>
+            </label>
+          )}
+        </>)}
+
+        {nama === "Biodata" && sekolah.form.map((f) => (
           <label key={f.id} className="block"><span className="mb-1 block text-sm font-semibold">{f.label}{f.wajib ? "" : " (boleh dikosongkan)"}</span>
             {f.tipe === "paragraf" ? <textarea className="min-h-24 w-full rounded-xl border border-neutral-300 p-3 text-base" maxLength={500} value={d.isian[f.id] ?? ""} onChange={(e) => set({ isian: { ...d.isian, [f.id]: e.target.value } })} />
             : f.tipe === "pilihan" ? <select className={input} value={d.isian[f.id] ?? ""} onChange={(e) => set({ isian: { ...d.isian, [f.id]: e.target.value } })}><option value="">Pilih</option>{f.opsi?.map((o) => <option key={o}>{o}</option>)}</select>
@@ -178,7 +209,7 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
           </label>
         ))}
 
-        {nama === "Tinjau" && (<>
+        {nama === "Kirim" && (<>
           <p className="text-sm text-neutral-600">Periksa lagi sebelum dikirim. Ketuk Kembali bila ada yang salah.</p>
           <dl className="divide-y rounded-2xl bg-neutral-50 text-sm ring-1 ring-black/5">
             {jalur && <Baris k="Jalur" v={jalur.nama} />}
@@ -186,6 +217,7 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
             <Baris k="Tanggal lahir" v={d.tglLahir ? new Date(d.tglLahir + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : ""} />
             <Baris k="WhatsApp" v={d.wa} />
             {sekolah.form.filter((f) => d.isian[f.id]).map((f) => <Baris key={f.id} k={f.label} v={d.isian[f.id]} />)}
+            {syarat.map((j) => <Baris key={j} k={j} v={berkas[j] ? "Siap dikirim" : "Menyusul"} />)}
           </dl>
           <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" className="mt-1 size-5" checked={d.setuju} onChange={(e) => set({ setuju: e.target.checked })} />
@@ -200,10 +232,10 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
 
       <div className="fixed inset-x-0 bottom-0 border-t bg-white/95 p-3 backdrop-blur">
         <div className="mx-auto flex max-w-md gap-2">
-          {d.step > 0 && <button type="button" className="btn btn-pil h-12 border-2 border-neutral-300 bg-white" onClick={() => { setGalat(""); set({ step: d.step - 1 }); }}><ChevronLeft className="size-4" aria-hidden />Kembali</button>}
-          {nama !== "Tinjau"
+          {step > 0 && <button type="button" className="btn btn-pil h-12 border-2 border-neutral-300 bg-white" disabled={pending} onClick={() => { setGalat(""); set({ step: step - 1 }); }}><ChevronLeft className="size-4" aria-hidden />Kembali</button>}
+          {nama !== "Kirim"
             ? <button type="button" className="btn h-12 flex-1 text-white" style={{ background: "var(--aksen)" }} onClick={lanjut}>Lanjut <ChevronRight className="size-5" aria-hidden /></button>
-            : <button type="button" disabled={pending} className="btn h-12 flex-1 text-white" style={{ background: "var(--aksen)" }} onClick={kirim}>{pending ? "Mengirim…" : "Kirim pendaftaran"}</button>}
+            : <button type="button" disabled={pending} className="btn h-12 flex-1 text-white" style={{ background: "var(--aksen)" }} onClick={kirim}>{pending ? proses || "Mengirim…" : "Kirim pendaftaran"}</button>}
         </div>
       </div>
     </main></div>

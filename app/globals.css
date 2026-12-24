@@ -101,3 +101,8 @@ html.teks-besar { font-size: 112.5%; }
 html body .bgnv, html body .bgnv-panel, html body .bgnv-scrim { display: none !important; }
 html.bgnv-on:root body { padding-bottom: 0 !important; }
 html.bgnv-on:root body footer { display: block !important; }
+
+/* Tombol Bantuan admin: berdenyut sampai pertama kali dibuka */
+.asisten::backdrop { background: rgb(15 23 42 / .5); }
+.asisten-denyut { animation: denyut-asisten 2s infinite; }
+@keyframes denyut-asisten { 0% { box-shadow: 0 0 0 0 rgb(255 176 32 / .7); } 70%, 100% { box-shadow: 0 0 0 16px rgb(255 176 32 / 0); } }

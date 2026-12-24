@@ -283,7 +283,7 @@ const OPSI_BIODATA: Record<string, string[]> = {
 
 /**
  * Cara penerimaan: langsung diterima setelah berkas lengkap, atau seleksi oleh admin.
- * `isi` = berkas dan biodata yang dicentang; berkas null bila sekolah memakai beberapa jalur (diatur per jalur).
+ * `isi` = berkas dan biodata yang dicentang; berkas null = biarkan syarat tiap jalur apa adanya.
  */
 export async function simpanMode(langsung: boolean, isi?: { berkas: string[] | null; biodata: string[] }): Promise<Hasil> {
   const { db, sekolah } = await wajibAdmin();
@@ -292,11 +292,11 @@ export async function simpanMode(langsung: boolean, isi?: { berkas: string[] | n
     const syarat = daftar(isi.berkas, 15);
     const { data: jalur } = await db.from("jalur").select("id,nama,aktif");
     const aktif = (jalur ?? []).filter((j) => j.aktif);
-    if (aktif.length > 1) return gagal("Sekolah memakai beberapa jalur. Atur berkas di bagian Jalur & syarat berkas.");
-    const pakai = aktif[0] ?? jalur?.find((j) => j.nama === "Reguler");
-    if (pakai || syarat.length) {
-      const { error } = pakai
-        ? await db.from("jalur").update({ syarat_berkas: syarat, aktif: true }).eq("id", pakai.id)
+    // berlaku untuk semua jalur aktif; belum ada jalur = pakai "Reguler"
+    const pakai = aktif.length ? aktif : (jalur ?? []).filter((j) => j.nama === "Reguler");
+    if (pakai.length || syarat.length) {
+      const { error } = pakai.length
+        ? await db.from("jalur").update({ syarat_berkas: syarat, aktif: true }).in("id", pakai.map((j) => j.id))
         : await db.from("jalur").insert({ sekolah_id: sekolah.id, nama: "Reguler", aktif: true, syarat_berkas: syarat });
       if (error) return gagal(pesanDb(error));
     }

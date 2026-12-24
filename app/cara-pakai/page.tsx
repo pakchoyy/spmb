@@ -213,7 +213,7 @@ const ORTU: Langkah[] = [
   },
   {
     judul: "Unggah berkas",
-    teks: "Setelah data terkirim, ketuk Ambil foto untuk memotret berkas langsung dengan kamera, atau Pilih file dari galeri.",
+    teks: "Di langkah Berkas, ketuk Ambil foto untuk memotret berkas langsung dengan kamera, atau Pilih file dari galeri.",
     tips: "Foto dikecilkan otomatis. Kalau gagal, cukup unggah ulang tanpa mengisi formulir lagi.",
     gambar: (
       <Layar judul="Unggah berkas" warna={MINT} label="Layar unggah berkas">
