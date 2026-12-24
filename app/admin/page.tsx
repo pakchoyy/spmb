@@ -7,7 +7,7 @@ import Notif from "./notif";
 import PilihMassal from "./pilih-massal";
 import Statistik from "./statistik";
 import Cetak from "./pendaftar/[id]/cetak";
-import { Lightbulb, BadgeCheck, CheckCircle2, ChevronRight, Circle, Clock, Hourglass, ListChecks, LogOut, Search, Users, Download, XCircle } from "lucide-react";
+import { Lightbulb, BadgeCheck, CheckCircle2, ChevronRight, Circle, Clock, Hourglass, ListChecks, LogOut, Plus, Search, Users, Download, XCircle } from "lucide-react";
 import Bagikan from "@/components/bagikan";
 import TestimoniForm from "./testimoni-form";
 
@@ -160,7 +160,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       {r.arsip > 0 && !lihatArsip && <Link className="tautan block text-center text-sm print:hidden" href="/admin?arsip=1">Lihat arsip tahun lalu ({r.arsip})</Link>}
 
       <section id="daftar" className="space-y-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-        <h2 className="flex items-center gap-2 font-bold"><Users className="size-5 text-[var(--biru)]" aria-hidden />Daftar pendaftar</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-bold"><Users className="size-5 text-[var(--biru)]" aria-hidden />Daftar pendaftar</h2>
+          {!lihatArsip && <Link href="/admin/pendaftar/baru" className="btn btn-pil btn-utama print:hidden"><Plus className="size-4" aria-hidden />Tambah</Link>}
+        </div>
         {lihatArsip && <p className="rounded-2xl bg-[var(--biru-muda)] p-3 text-sm">Anda melihat data yang sudah diarsipkan. <Link className="tautan" href="/admin">Kembali ke pendaftar aktif</Link></p>}
         <form className="grid grid-cols-2 gap-2 print:hidden" action="/admin">
           {lihatArsip && <input type="hidden" name="arsip" value="1" />}

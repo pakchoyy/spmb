@@ -5,7 +5,9 @@ import { wajibAdmin } from "@/lib/sekolah-saya";
 import { linkWa, tglId, WARNA_STATUS } from "@/lib/pendaftar";
 import StatusForm from "./status-form";
 import BerkasList from "./berkas-list";
+import { Pencil } from "lucide-react";
 import Cetak from "./cetak";
+import HapusPendaftar from "./hapus-pendaftar";
 import TemplateWa from "./template-wa";
 
 export const dynamic = "force-dynamic";
@@ -34,8 +36,11 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   return (
     <main className="mx-auto w-full max-w-2xl lg:max-w-3xl lg:pt-8 space-y-4 px-4 pb-6 pt-4">
       <div className="flex items-center justify-between print:hidden">
-        <Kembali href="/admin">Daftar pendaftar</Kembali>
-        <Cetak label="Cetak / simpan PDF" />
+        <Kembali href="/admin">Kembali</Kembali>
+        <div className="flex gap-2">
+          {bisaUbah && <Link href={`/admin/pendaftar/${p.id}/ubah`} className="btn btn-pil btn-lembut"><Pencil className="size-4" aria-hidden />Ubah</Link>}
+          <Cetak label="Cetak" />
+        </div>
       </div>
       <div className="hidden border-b-2 border-black pb-2 text-center print:block">
         <p className="text-lg font-bold uppercase">Formulir Pendaftaran Siswa Baru</p>
@@ -67,7 +72,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
 
       <section className="print:break-inside-avoid">
         <h2 className="mb-2 font-serif text-xl font-bold">Berkas</h2>
-        <BerkasList syarat={[...(jalur?.syarat_berkas ?? []), ...(p.daftar_ulang_pada ? berkasDu : [])]} berkas={berkas ?? []} />
+        <BerkasList id={p.id} bisaUbah={bisaUbah} syarat={[...(jalur?.syarat_berkas ?? []), ...(p.daftar_ulang_pada ? berkasDu : [])]} berkas={berkas ?? []} />
       </section>
 
       {p.daftar_ulang_pada && (
@@ -85,7 +90,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
       {wa && (
         <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 print:hidden">
           <h2 className="mb-3 font-serif text-xl font-bold">Kirim pesan ke orang tua</h2>
-          <TemplateWa wa={wa} awal={{ Diterima: "diterima", Cadangan: "cadangan", Ditolak: "ditolak" }[p.status as string] ?? "berkas"} data={{
+          <TemplateWa key={(berkas ?? []).map((b) => b.jenis).join()} wa={wa} awal={{ Diterima: "diterima", Cadangan: "cadangan", Ditolak: "ditolak" }[p.status as string] ?? "berkas"} data={{
             anak: p.nama_anak, nomor: p.nomor, sekolah: sekolah.nama, catatan: p.catatan,
             tautanCek: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://spmbz.web.id").replace(/\/$/, "")}/${sekolah.slug}/cek-status`,
             berkasKurang: (jalur?.syarat_berkas ?? []).filter((j) => !(berkas ?? []).some((b) => b.jenis === j)),
@@ -98,6 +103,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
         {!bisaUbah && <p className="mb-2 rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm text-amber-900">Langganan tidak aktif, data hanya bisa dibaca.</p>}
         <StatusForm id={p.id} status={p.status} catatan={p.catatan} bisaUbah={bisaUbah} />
       </section>
+      {bisaUbah && <HapusPendaftar id={p.id} nama={p.nama_anak} />}
       <p className="hidden pt-8 text-right text-sm print:block">Dicetak {tglId(new Date().toISOString(), true)}<br /><br /><br />(............................................)<br />Panitia SPMB</p>
     </main>
   );

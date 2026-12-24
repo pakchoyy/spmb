@@ -48,7 +48,9 @@ export const PESAN_ERROR: Record<string, string> = {
 };
 export const pesanError = (m?: string) => PESAN_ERROR[m ?? ""] ?? "Terjadi kesalahan. Coba lagi.";
 
-/** Foto ukuran berapa pun dikecilkan di browser sampai muat di bawah 2 MB; PDF dibiarkan. */
+const TARGET_BYTE = 350 * 1024; // supaya penyimpanan sekolah tidak cepat penuh
+
+/** Foto ukuran berapa pun dikecilkan di browser sampai sekitar 350 KB; PDF dibiarkan. */
 export async function kompres(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
   const bmp = await createImageBitmap(file).catch(() => null);
@@ -57,9 +59,9 @@ export async function kompres(file: File): Promise<File> {
     if (file.size <= MAKS_BYTE) return file;
     throw new Error("Foto ini tidak bisa dikecilkan otomatis. Pakai tombol Ambil foto, atau kirim tangkapan layarnya.");
   }
-  // coba dari yang paling tajam, turun bertahap sampai muat
+  // mutu diturunkan dulu, ukuran belakangan, supaya tulisan kecil di KK/akta tetap terbaca
   let blob: Blob | null = null;
-  for (const [sisi, mutu] of [[1600, 0.8], [1600, 0.65], [1280, 0.65], [1024, 0.6], [800, 0.55]]) {
+  for (const [sisi, mutu] of [[1600, 0.75], [1600, 0.6], [1600, 0.5], [1280, 0.5], [1024, 0.5]]) {
     const skala = Math.min(1, sisi / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * skala);
@@ -69,7 +71,7 @@ export async function kompres(file: File): Promise<File> {
     g.fillRect(0, 0, c.width, c.height);
     g.drawImage(bmp, 0, 0, c.width, c.height);
     blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", mutu));
-    if (blob && blob.size <= MAKS_BYTE) break;
+    if (blob && blob.size <= TARGET_BYTE) break;
   }
   bmp.close();
   if (!blob || (blob.size >= file.size && file.size <= MAKS_BYTE)) return file;

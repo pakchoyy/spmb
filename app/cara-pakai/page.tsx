@@ -107,7 +107,7 @@ const ADMIN: Langkah[] = [
   },
   {
     judul: "Periksa pendaftar",
-    teks: "Beranda admin menampilkan tugas hari ini dan daftar pendaftar. Ketuk nama anak untuk membuka data dan berkasnya, lalu pilih Diterima, Cadangan, atau Ditolak.",
+    teks: "Beranda admin menampilkan tugas hari ini dan daftar pendaftar. Ketuk nama anak untuk membuka data dan berkasnya, lalu pilih Diterima, Cadangan, atau Ditolak. Orang tua datang langsung ke sekolah? Ketuk Tambah untuk mengisikan data dan berkasnya.",
     tips: "Untuk Cadangan dan Ditolak, tulis catatan alasan. Orang tua bisa membacanya di halaman cek status.",
     gambar: (
       <Layar judul="Budi Santoso" label="Layar detail pendaftar">
