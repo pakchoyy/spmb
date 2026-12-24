@@ -8,7 +8,7 @@ import { supabaseAnon } from "@/lib/supabase/anon";
 import { supabaseService } from "@/lib/supabase/admin";
 import { lolosTurnstile } from "@/lib/turnstile";
 import { MAKS_BYTE, MIME, normalWa, pesanError, type SekolahPublik } from "@/lib/berkas";
-import { izinUnggah, jenisAman, periksaDanCatat, type Izin } from "@/lib/berkas-server";
+import { izinUnggah, jenisAman, periksaDanCatat, terimaLangsung, type Izin } from "@/lib/berkas-server";
 
 type Hasil = { ok: true; nomor?: string } | { ok: false; pesan: string };
 
@@ -51,9 +51,10 @@ export async function kirimPendaftaran(slug: string, data: {
     if (!/^[a-z_]+$/.test(error.message)) await catatGalat("server", `daftar_pendaftar: ${error.message}`, `/${slug}/daftar`);
     return { ok: false, pesan: pesanError(error.message) };
   }
+  const { data: sk } = await supabaseService().from("sekolah").select("id").eq("slug", slug).maybeSingle();
+  if (sk) await terimaLangsung(sk.id, { nomor: nomor as string });
   // notifikasi HP ke admin sekolah, setelah respons terkirim agar orang tua tidak menunggu
   after(async () => {
-    const { data: sk } = await supabaseService().from("sekolah").select("id").eq("slug", slug).maybeSingle();
     if (sk) await kirimPushSekolah(sk.id, { judul: "Pendaftar baru", isi: `${nama} baru saja mendaftar (${nomor}).`, url: "/admin?status=Baru" });
   });
   return { ok: true, nomor: nomor as string };
@@ -88,6 +89,7 @@ export async function unggahBerkas(slug: string, nomor: string, tglLahir: string
   const { data: lama, error: cat } = await svc.rpc("catat_berkas", { p_pendaftar: pendaftar_id, p_jenis: jenis, p_path: path, p_ukuran: file.size });
   if (cat) return { ok: false, pesan: "Unggah gagal. Coba lagi." };
   if (lama && lama !== path) await svc.storage.from("berkas").remove([lama as string]);
+  await terimaLangsung(sekolah_id, { id: pendaftar_id });
   return { ok: true };
 }
 
@@ -109,5 +111,7 @@ export async function selesaiUnggah(slug: string, nomor: string, tglLahir: strin
   const { data: info, error } = await supabaseService().rpc("siapkan_berkas", { p_slug: slug, p_nomor: nomor, p_tgl: tglLahir, p_jenis: jenis });
   if (error) return { ok: false, pesan: "Data pendaftaran tidak cocok." };
   const { sekolah_id, pendaftar_id } = info as { sekolah_id: string; pendaftar_id: string };
-  return periksaDanCatat(sekolah_id, pendaftar_id, jenis, path);
+  const r = await periksaDanCatat(sekolah_id, pendaftar_id, jenis, path);
+  if (r.ok) await terimaLangsung(sekolah_id, { id: pendaftar_id });
+  return r;
 }

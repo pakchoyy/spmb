@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { wajibAdmin } from "@/lib/sekolah-saya";
 import { supabaseService } from "@/lib/supabase/admin";
 import { MIME, normalWa } from "@/lib/berkas";
-import { izinUnggah, jenisAman, periksaDanCatat, type Izin } from "@/lib/berkas-server";
+import { izinUnggah, jenisAman, periksaDanCatat, terimaLangsung, type Izin } from "@/lib/berkas-server";
 
 type Gagal = { ok: false; pesan: string };
 type Hasil = { ok: true } | Gagal;
@@ -70,7 +70,7 @@ export async function simpanPendaftar(d: {
     const nomor = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     const { data, error } = await svc.from("pendaftar")
       .insert({ ...baris, sekolah_id: sekolah.id, nomor, setuju_privasi_pada: new Date().toISOString() }).select("id").single();
-    if (data) { segarkan(); return { ok: true, id: data.id as string }; }
+    if (data) { await terimaLangsung(sekolah.id, { id: data.id as string }); segarkan(); return { ok: true, id: data.id as string }; }
     if (error?.code !== "23505") break;
   }
   return gagal("Gagal menyimpan. Coba lagi.");
@@ -119,7 +119,7 @@ export async function selesaiUnggahAdmin(id: string, jenis: string, path: string
   const { data: p } = await svc.from("pendaftar").select("id").eq("id", id).eq("sekolah_id", sekolah.id).maybeSingle();
   if (!p) return gagal(TIDAK_ADA);
   const r = await periksaDanCatat(sekolah.id, id, jenis.trim().slice(0, 80), path);
-  if (r.ok) segarkan(id);
+  if (r.ok) { await terimaLangsung(sekolah.id, { id }); segarkan(id); }
   return r;
 }
 

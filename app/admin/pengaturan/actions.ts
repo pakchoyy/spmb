@@ -265,11 +265,30 @@ export async function simpanDaftarUlang(f: { aktif: boolean; tenggat: string | n
   const t = f.tenggat ? new Date(f.tenggat) : null;
   if (t && Number.isNaN(t.getTime())) return gagal("Tanggal batas tidak valid.");
   const daftar = (xs: string[], maks: number) => [...new Set(xs.map((x) => bersih(x, 60)).filter(Boolean))].slice(0, maks);
-  const nilai = { aktif: f.aktif, tenggat: t?.toISOString() ?? null, info: bersih(f.info, 800), isian: daftar(f.isian, 10), berkas: daftar(f.berkas, 8) };
   const { db, sekolah } = await wajibAdmin();
+  const { data: s } = await db.from("sekolah").select("daftar_ulang").eq("id", sekolah.id).single();
+  // membuka daftar ulang berarti sekolah memakai seleksi, bukan "langsung diterima"
+  const langsung = !f.aktif && !!(s?.daftar_ulang as { langsung?: boolean } | null)?.langsung;
+  const nilai = { aktif: f.aktif, langsung, tenggat: t?.toISOString() ?? null, info: bersih(f.info, 800), isian: daftar(f.isian, 10), berkas: daftar(f.berkas, 8) };
   const { error } = await db.from("sekolah").update({ daftar_ulang: nilai }).eq("id", sekolah.id);
   if (error) return gagal(pesanDb(error));
   tampilkan(sekolah.slug);
+  return { ok: true };
+}
+
+/** Cara penerimaan: langsung diterima setelah berkas lengkap, atau seleksi oleh admin. */
+export async function simpanMode(langsung: boolean): Promise<Hasil> {
+  const { db, sekolah } = await wajibAdmin();
+  const { data: s } = await db.from("sekolah").select("daftar_ulang").eq("id", sekolah.id).single();
+  if (!s) return gagal("Gagal menyimpan. Coba lagi.");
+  const lama = (s.daftar_ulang ?? {}) as { aktif?: boolean };
+  const ubah = langsung
+    ? { daftar_ulang: { ...lama, aktif: false, langsung: true }, umumkan_pada: null }
+    : { daftar_ulang: { ...lama, langsung: false } };
+  const { error } = await db.from("sekolah").update(ubah).eq("id", sekolah.id);
+  if (error) return gagal(pesanDb(error));
+  tampilkan(sekolah.slug);
+  revalidatePath("/admin");
   return { ok: true };
 }
 

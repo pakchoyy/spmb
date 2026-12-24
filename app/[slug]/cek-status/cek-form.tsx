@@ -15,7 +15,7 @@ const sekarang = () => Date.now();
 // Warna, ikon, dan langkah berikutnya per status, dengan bahasa untuk orang tua.
 const INFO = {
   Baru: { ikon: Clock, latar: "var(--biru-muda)", warna: "var(--biru-tua)", judul: "Sedang diperiksa", saran: "Sekolah sedang memeriksa data dan berkas. Pastikan semua berkas sudah diunggah." },
-  Diterima: { ikon: BadgeCheck, latar: "var(--mint-muda)", warna: "#0b6b52", judul: "Diterima", saran: "Selamat! Ikuti arahan sekolah untuk daftar ulang. Simpan nomor pendaftaran Anda." },
+  Diterima: { ikon: BadgeCheck, latar: "var(--mint-muda)", warna: "#0b6b52", judul: "Diterima", saran: "Selamat! Simpan nomor pendaftaran Anda dan ikuti arahan sekolah berikutnya." },
   Cadangan: { ikon: Hourglass, latar: "var(--kuning-muda)", warna: "#8a5a00", judul: "Cadangan", saran: "Anak Anda masuk daftar tunggu. Sekolah akan menghubungi bila ada kursi kosong." },
   Ditolak: { ikon: XCircle, latar: "var(--oranye-muda)", warna: "#a2401a", judul: "Belum diterima", saran: "Baca catatan sekolah di bawah. Hubungi sekolah lewat WhatsApp bila ada pertanyaan." },
 } as const;
@@ -28,8 +28,8 @@ export default function CekForm({ slug, nama, format, bisaUnggah, wa }: { slug: 
   const [pending, start] = useTransition();
   const input = "h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base outline-none focus:border-[var(--biru)] focus:ring-4 focus:ring-[var(--biru-muda)]";
 
-  function cari(e: React.FormEvent) {
-    e.preventDefault();
+  function cari(e?: React.FormEvent) {
+    e?.preventDefault();
     setGalat(""); setHasil(null);
     start(async () => {
       try {
@@ -94,11 +94,11 @@ export default function CekForm({ slug, nama, format, bisaUnggah, wa }: { slug: 
             </p>
           )}
           {hasil.catatan && <p className="rounded-2xl bg-white/70 p-3 text-sm"><b>Catatan sekolah:</b> {hasil.catatan}</p>}
-          {bisaUnggah && hasil.syarat_berkas.length > 0 && hasil.status === "Baru" && (<>
+          {bisaUnggah && hasil.syarat_berkas.length > 0 && (hasil.status === "Baru" || (hasil.status === "Diterima" && hasil.syarat_berkas.some((j) => !hasil.berkas.includes(j)))) && (<>
             <h2 className="pt-2 font-bold">Berkas</h2>
             <label className="block"><span className="mb-1 block text-sm font-semibold">Tanggal lahir anak (untuk keamanan unggah berkas)</span>
               <input type="date" className={input} value={tgl} onChange={(e) => setTgl(e.target.value)} /></label>
-            {tgl && <Unggah slug={slug} nomor={hasil.nomor} tglLahir={tgl} syarat={hasil.syarat_berkas} sudah={hasil.berkas} format={format} />}
+            {tgl && <Unggah slug={slug} nomor={hasil.nomor} tglLahir={tgl} syarat={hasil.syarat_berkas} sudah={hasil.berkas} format={format} onSelesai={() => cari()} />}
           </>)}
         </section>
       )}

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Search } from "lucide-react";
+import { supabaseService } from "@/lib/supabase/admin";
 import { supabaseAnon } from "@/lib/supabase/anon";
 import type { SekolahPublik } from "@/lib/berkas";
 import AksiBukti from "./cetak";
@@ -15,6 +16,8 @@ export default async function Sukses({ params, searchParams }: {
   const { slug } = await params;
   const { nomor } = await searchParams;
   const { data } = await supabaseAnon().rpc("sekolah_publik", { p_slug: slug });
+  const { data: m } = await supabaseService().from("sekolah").select("daftar_ulang").eq("slug", slug).maybeSingle();
+  const langsung = !!(m?.daftar_ulang as { langsung?: boolean } | null)?.langsung;
   const s = data as SekolahPublik | null;
   if (!s || !nomor || !/^[0-9A-Z-]{4,20}$/.test(nomor)) notFound();
   return (
@@ -22,7 +25,7 @@ export default async function Sukses({ params, searchParams }: {
       <div className="muncul pt-4 text-center print:hidden">
         <CheckCircle2 className="mx-auto size-14 text-[var(--mint)]" aria-hidden />
         <h1 className="mt-2 font-serif text-2xl font-bold">Pendaftaran terkirim!</h1>
-        <p className="mt-1 text-neutral-600">Simpan bukti ini. Sekolah akan menghubungi Anda lewat WhatsApp.</p>
+        <p className="mt-1 text-neutral-600">{langsung ? "Kalau semua berkas sudah diunggah, anak Anda langsung diterima. Ketuk Cek status untuk mengunduh kartu diterima." : "Simpan bukti ini. Sekolah akan menghubungi Anda lewat WhatsApp."}</p>
       </div>
 
       {/* Kartu tiket: bentuk gerbang di atas, sobekan di tengah. */}

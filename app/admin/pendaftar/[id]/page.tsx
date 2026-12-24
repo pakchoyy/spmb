@@ -90,8 +90,8 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
       {wa && (
         <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 print:hidden">
           <h2 className="mb-3 font-serif text-xl font-bold">Kirim pesan ke orang tua</h2>
-          <TemplateWa key={(berkas ?? []).map((b) => b.jenis).join()} wa={wa} awal={{ Diterima: "diterima", Cadangan: "cadangan", Ditolak: "ditolak" }[p.status as string] ?? "berkas"} data={{
-            anak: p.nama_anak, nomor: p.nomor, sekolah: sekolah.nama, catatan: p.catatan,
+          <TemplateWa key={p.status + (berkas ?? []).map((b) => b.jenis).join()} wa={wa} awal={{ Diterima: "diterima", Cadangan: "cadangan", Ditolak: "ditolak" }[p.status as string] ?? "berkas"} data={{
+            anak: p.nama_anak, nomor: p.nomor, sekolah: sekolah.nama, catatan: p.catatan, langsung: !!(du?.daftar_ulang as { langsung?: boolean } | null)?.langsung,
             tautanCek: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://spmbz.web.id").replace(/\/$/, "")}/${sekolah.slug}/cek-status`,
             berkasKurang: (jalur?.syarat_berkas ?? []).filter((j) => !(berkas ?? []).some((b) => b.jenis === j)),
           }} />
@@ -101,7 +101,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
       <section className="print:hidden">
         <h2 className="mb-2 font-serif text-xl font-bold">Keputusan</h2>
         {!bisaUbah && <p className="mb-2 rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm text-amber-900">Langganan tidak aktif, data hanya bisa dibaca.</p>}
-        <StatusForm id={p.id} status={p.status} catatan={p.catatan} bisaUbah={bisaUbah} />
+        <StatusForm key={p.status} id={p.id} status={p.status} catatan={p.catatan} bisaUbah={bisaUbah} />
       </section>
       {bisaUbah && <HapusPendaftar id={p.id} nama={p.nama_anak} />}
       <p className="hidden pt-8 text-right text-sm print:block">Dicetak {tglId(new Date().toISOString(), true)}<br /><br /><br />(............................................)<br />Panitia SPMB</p>

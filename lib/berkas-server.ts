@@ -47,3 +47,21 @@ export async function periksaDanCatat(sekolahId: string, pendaftarId: string, je
   if (lama && lama !== path) await svc.storage.from("berkas").remove([lama as string]);
   return { ok: true };
 }
+
+/**
+ * Mode "Langsung diterima" (sekolah.daftar_ulang.langsung): status Baru jadi Diterima begitu semua syarat berkas lengkap.
+ * Aman dipanggil berulang; status yang sudah ditetapkan admin tidak disentuh.
+ */
+export async function terimaLangsung(sekolahId: string, cari: { id: string } | { nomor: string }) {
+  const svc = supabaseService();
+  const [k, v] = Object.entries(cari)[0];
+  const { data: p } = await svc.from("pendaftar").select("id,status,jalur(syarat_berkas),berkas(jenis)")
+    .eq(k, v).eq("sekolah_id", sekolahId).maybeSingle();
+  if (!p || p.status !== "Baru") return;
+  const { data: s } = await svc.from("sekolah").select("daftar_ulang").eq("id", sekolahId).maybeSingle();
+  if (!(s?.daftar_ulang as { langsung?: boolean } | null)?.langsung) return;
+  const jalur = (Array.isArray(p.jalur) ? p.jalur[0] : p.jalur) as { syarat_berkas: string[] } | null;
+  const ada = (p.berkas as { jenis: string }[]).map((b) => b.jenis);
+  if (!(jalur?.syarat_berkas ?? []).every((j) => ada.includes(j))) return;
+  await svc.from("pendaftar").update({ status: "Diterima" }).eq("id", p.id).eq("status", "Baru");
+}
