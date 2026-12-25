@@ -29,7 +29,8 @@ export default function AsistenAdmin({ langsung }: { langsung: boolean }) {
     ] },
     { judul: "Data pendaftar", isi: [
       { t: "Orang tua datang ke sekolah, bisa diisikan?", j: "Bisa. Admin mengisi data dan mengunggah berkasnya, walau pendaftaran sudah tutup.", href: "/admin/pendaftar/baru", ke: "Tambah pendaftar" },
-      { t: "Bagaimana mengubah, menghapus, atau melihat berkas?", j: "Ketuk nama anak di daftar pendaftar. Di sana ada tombol Ubah, daftar berkas, dan Hapus pendaftar di paling bawah.", href: "/admin#daftar", ke: "Buka daftar pendaftar" },
+      { t: "Bagaimana mengubah, menghapus, atau melihat berkas?", j: "Di daftar pendaftar, ikon pensil untuk mengubah dan ikon tempat sampah untuk menghapus. Ketuk nama anak untuk melihat data dan berkasnya.", href: "/admin#daftar", ke: "Buka daftar pendaftar" },
+      { t: "Bagaimana mengunduh semua berkas?", j: "Tekan Berkas (ZIP) di daftar pendaftar. Isinya satu folder per anak, plus data Excel. Pakai filter dulu kalau hanya perlu sebagian.", href: "/admin#daftar", ke: "Buka daftar pendaftar" },
       ...(langsung ? [] : [{ t: "Bagaimana membuka daftar ulang?", j: "Nyalakan form daftar ulang. Form muncul di Cek status untuk anak yang Diterima.", href: `${p}#daftar-ulang`, ke: "Atur daftar ulang" }]),
     ] },
     { judul: "Halaman sekolah", isi: [

@@ -5,9 +5,11 @@ import { bacaFilter, kueri, linkWa, STATUS, tglId, WARNA_STATUS } from "@/lib/pe
 import PasangApp from "@/components/pasang-app";
 import Notif from "./notif";
 import PilihMassal from "./pilih-massal";
+import UnduhZip from "./pendaftar/unduh-zip";
+import HapusIkon from "./pendaftar/hapus-ikon";
 import Statistik from "./statistik";
 import Cetak from "./pendaftar/[id]/cetak";
-import { Lightbulb, BadgeCheck, CheckCircle2, ChevronRight, Circle, Clock, Hourglass, ListChecks, LogOut, Plus, Search, Users, Download, XCircle } from "lucide-react";
+import { Lightbulb, BadgeCheck, CheckCircle2, ChevronRight, Circle, Clock, Hourglass, ListChecks, LogOut, Pencil, Plus, Search, Users, Download, XCircle } from "lucide-react";
 import Bagikan from "@/components/bagikan";
 import TestimoniForm from "./testimoni-form";
 
@@ -27,7 +29,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   const { db, sekolah } = await wajibAdmin();
 
   let q = db.from("pendaftar")
-    .select("id,nomor,nama_anak,status,wa_ortu,dibuat_pada,daftar_ulang_pada,jalur(nama,syarat_berkas),berkas(id)", { count: "exact" })
+    .select("id,nomor,nama_anak,status,wa_ortu,dibuat_pada,daftar_ulang_pada,jalur(nama,syarat_berkas),berkas(jenis)", { count: "exact" })
     .order("dibuat_pada", { ascending: false }).range((hal - 1) * PER_HAL, hal * PER_HAL - 1);
   q = q.eq("diarsip", f.arsip === "1");
   if (f.status) q = q.eq("status", f.status);
@@ -53,6 +55,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
     return `/admin?${s}${h > 1 ? `${s ? "&" : ""}hal=${h}` : ""}`;
   };
   const adaFilter = !!(f.status || f.jalur || f.q);
+  const bisaUbah = ["trial", "aktif"].includes(langganan?.status ?? "");
   const lihatArsip = f.arsip === "1";
   const pilih = sp.pilih === "1" && !lihatArsip;
   const dgn = (u: string, x: string) => `${u}${u.includes("?") && !u.endsWith("?") ? "&" : ""}${x}`;
@@ -180,10 +183,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
 
         <div className="space-y-2 sm:flex sm:items-center sm:justify-between sm:gap-2 sm:space-y-0">
           <p className="text-sm text-neutral-600">{total} pendaftar{adaFilter && " (terfilter)"}{adaFilter && <> · <Link className="tautan print:hidden" href="/admin">hapus filter</Link></>}</p>
-          <div className="flex gap-2 print:hidden [&>*]:min-w-0 [&>*]:flex-1 [&>*]:px-2 sm:[&>*]:flex-none sm:[&>*]:px-4">
-            {!lihatArsip && total > 0 && !pilih && <Link className="btn btn-pil btn-lembut" href={dgn(tautan({}, hal), "pilih=1")}><ListChecks className="size-4" aria-hidden />Pilih</Link>}
+          <div className="grid grid-cols-2 gap-2 print:hidden [&>*]:min-w-0 sm:flex">
+            {!lihatArsip && total > 0 && !pilih && <Link className="btn btn-pil btn-lembut" href={dgn(tautan({}, hal), "pilih=1")}><ListChecks className="size-4" aria-hidden />Pilih banyak</Link>}
             <Cetak />
             <a className="btn btn-pil btn-lembut" href={`/admin/pendaftar/unduh?${kueri(f)}`}><Download className="size-4" aria-hidden />Excel</a>
+            {total > 0 && <UnduhZip kueri={kueri(f)} nama={`berkas-${sekolah.slug}`} label="Berkas (ZIP)" className="btn btn-pil btn-lembut" />}
           </div>
         </div>
 
@@ -191,23 +195,32 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
           {(baris ?? []).map((p) => {
             const j = (Array.isArray(p.jalur) ? p.jalur[0] : p.jalur) as Jalur;
             const wa = linkWa(p.wa_ortu);
-            const unggah = (p.berkas as unknown[]).length, perlu = j?.syarat_berkas.length ?? 0;
+            const ada = (p.berkas as { jenis: string }[]).map((b) => b.jenis), kurang = (j?.syarat_berkas ?? []).filter((x) => !ada.includes(x)).length;
             return (
               <li key={p.id} className="flex gap-3 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5 has-[:checked]:bg-[var(--biru-muda)] has-[:checked]:ring-[var(--biru)]">
                 {pilih && <input type="checkbox" name="id" value={p.id} form="massal" aria-label={`Pilih ${p.nama_anak}`} className="mt-1 size-6 shrink-0 accent-[var(--biru)]" />}
                 <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <Link href={`/admin/pendaftar/${p.id}`} className="min-w-0">
+                  <Link href={`/admin/pendaftar/${p.id}`} className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{p.nama_anak}</p>
                     <p className="text-sm text-neutral-600">{p.nomor}{j && ` · ${j.nama}`} · {tglId(p.dibuat_pada)}</p>
+                    <p className="flex items-center gap-0.5 text-sm font-semibold text-[var(--biru)] print:hidden">Lihat data dan berkas<ChevronRight className="size-4" aria-hidden /></p>
                   </Link>
                   <span className={`shrink-0 rounded-full px-3 py-0.5 text-xs font-bold ${WARNA_STATUS[p.status]}`}>{p.status}</span>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                  {perlu > 0 && <span className={`rounded-full px-2 py-0.5 ${unggah >= perlu ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-900"}`}>Berkas {unggah}/{perlu}</span>}
-                  {p.daftar_ulang_pada && <span className="rounded-full bg-[var(--mint-muda)] px-2 py-0.5 font-semibold text-[#0b6b52]">✓ Daftar ulang</span>}
-                  {ganda.has(p.id) && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">⚠ Kemungkinan ganda</span>}
-                  {wa && <a href={wa} rel="noopener noreferrer" className="btn btn-wa btn-pil ml-auto !min-h-8 print:hidden"><IkonWa className="size-3.5" aria-hidden />WhatsApp</a>}
+                <div className="mt-2 flex items-end justify-between gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
+                    {!!j?.syarat_berkas.length && <span className={`rounded-full px-2 py-0.5 ${kurang ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"}`}>{kurang ? `Kurang ${kurang} berkas` : "Berkas lengkap"}</span>}
+                    {p.daftar_ulang_pada && <span className="rounded-full bg-[var(--mint-muda)] px-2 py-0.5 font-semibold text-[#0b6b52]">✓ Daftar ulang</span>}
+                    {ganda.has(p.id) && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">⚠ Kemungkinan ganda</span>}
+                  </div>
+                  {!pilih && (
+                    <div className="flex shrink-0 gap-1.5 print:hidden">
+                      {wa && <a href={wa} rel="noopener noreferrer" aria-label={`WhatsApp orang tua ${p.nama_anak}`} title="WhatsApp" className="grid size-11 place-items-center rounded-xl bg-[#1faa59] text-white transition active:scale-95"><IkonWa className="size-5" aria-hidden /></a>}
+                      {bisaUbah && <Link href={`/admin/pendaftar/${p.id}/ubah`} aria-label={`Ubah ${p.nama_anak}`} title="Ubah" className="grid size-11 place-items-center rounded-xl bg-[var(--biru-muda)] text-[var(--biru)] transition active:scale-95"><Pencil className="size-5" aria-hidden /></Link>}
+                      {bisaUbah && <HapusIkon id={p.id} nama={p.nama_anak} nomor={p.nomor} />}
+                    </div>
+                  )}
                 </div>
                 </div>
               </li>

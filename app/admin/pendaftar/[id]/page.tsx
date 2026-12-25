@@ -7,6 +7,7 @@ import StatusForm from "./status-form";
 import BerkasList from "./berkas-list";
 import { Pencil } from "lucide-react";
 import Cetak from "./cetak";
+import UnduhZip from "../unduh-zip";
 import HapusPendaftar from "./hapus-pendaftar";
 import TemplateWa from "./template-wa";
 
@@ -71,7 +72,10 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
       </dl>
 
       <section className="print:break-inside-avoid">
-        <h2 className="mb-2 font-serif text-xl font-bold">Berkas</h2>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="font-serif text-xl font-bold">Berkas</h2>
+          {!!berkas?.length && <UnduhZip id={p.id} nama={`berkas-${p.nomor}`} label="Unduh semua" className="btn btn-pil btn-lembut print:hidden" />}
+        </div>
         <BerkasList id={p.id} bisaUbah={bisaUbah} syarat={[...(jalur?.syarat_berkas ?? []), ...(p.daftar_ulang_pada ? berkasDu : [])]} berkas={berkas ?? []} />
       </section>
 
