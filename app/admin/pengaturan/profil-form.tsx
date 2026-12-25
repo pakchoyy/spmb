@@ -14,7 +14,7 @@ const TEMA = [
 
 export type Profil = {
   nama: string; alamat: string | null; warna_aksen: string; kontak_wa: string | null; peta_url: string | null;
-  instagram: string | null; keunggulan: string[]; format_berkas: string[]; tampil_kuota: boolean; tampil_di_beranda: boolean; tampil_jumlah: boolean; akreditasi: string | null;
+  instagram: string | null; keunggulan: string[]; visi: string | null; misi: string[] | null; format_berkas: string[]; tampil_kuota: boolean; tampil_di_beranda: boolean; tampil_jumlah: boolean; akreditasi: string | null;
 };
 
 export default function ProfilForm({ awal, bisaUbah }: { awal: Profil; bisaUbah: boolean }) {
@@ -22,6 +22,7 @@ export default function ProfilForm({ awal, bisaUbah }: { awal: Profil; bisaUbah:
     nama: awal.nama, alamat: awal.alamat ?? "", warna: awal.warna_aksen, wa: awal.kontak_wa ?? "",
     peta: awal.peta_url ?? "", instagram: awal.instagram ?? "", format: awal.format_berkas, tampilKuota: awal.tampil_kuota, tampilDiBeranda: awal.tampil_di_beranda, tampilJumlah: awal.tampil_jumlah, akreditasi: awal.akreditasi ?? "",
     keunggulan: awal.keunggulan.length ? awal.keunggulan : [""],
+    visi: awal.visi ?? "", misi: awal.misi?.length ? awal.misi : [""],
   });
   const { pending, galat, tersimpan, jalankan } = useAksi();
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
@@ -61,6 +62,20 @@ export default function ProfilForm({ awal, bisaUbah }: { awal: Profil; bisaUbah:
         </Kolom>
         <Kolom label="Link peta (Google Maps)"><input className={input} inputMode="url" value={f.peta} placeholder="https://maps.app.goo.gl/…" onChange={(e) => set({ peta: e.target.value })} /></Kolom>
         <Kolom label="Instagram"><input className={input} value={f.instagram} placeholder="@namasekolah" onChange={(e) => set({ instagram: e.target.value })} /></Kolom>
+
+        <Kolom label="Visi sekolah (boleh kosong)">
+          <textarea className={input} rows={3} value={f.visi} maxLength={500} placeholder="Terwujudnya peserta didik yang beriman, cerdas, dan berkarakter" onChange={(e) => set({ visi: e.target.value })} />
+        </Kolom>
+        <div>
+          <span className="text-sm font-semibold">Misi sekolah ({f.misi.filter((k) => k.trim()).length}/10)</span>
+          <div className="mt-1 space-y-2">
+            {f.misi.map((k, i) => (
+              <input key={i} className={input} value={k} maxLength={200} placeholder={`Misi ${i + 1}`}
+                onChange={(e) => set({ misi: f.misi.map((x, n) => (n === i ? e.target.value : x)) })} />
+            ))}
+          </div>
+          {f.misi.length < 10 && <button type="button" className="btn btn-pil btn-lembut mt-2" onClick={() => set({ misi: [...f.misi, ""] })}><Plus className="size-4" aria-hidden />Tambah misi</button>}
+        </div>
 
         <div>
           <span className="text-sm font-semibold">Keunggulan sekolah ({f.keunggulan.filter((k) => k.trim()).length}/10)</span>

@@ -24,7 +24,7 @@ const nomorWa = (s: string) => s.replace(/[^\d+]/g, "").slice(0, 20);
 
 export async function simpanProfil(f: {
   nama: string; alamat: string; warna: string; wa: string; peta: string; instagram: string;
-  keunggulan: string[]; format: string[]; tampilKuota: boolean; tampilDiBeranda: boolean; tampilJumlah: boolean; akreditasi: string;
+  keunggulan: string[]; visi: string; misi: string[]; format: string[]; tampilKuota: boolean; tampilDiBeranda: boolean; tampilJumlah: boolean; akreditasi: string;
 }): Promise<Hasil> {
   const { db, sekolah } = await wajibAdmin();
   if (bersih(f.nama, 150).length < 3) return gagal("Isi nama sekolah.");
@@ -33,13 +33,14 @@ export async function simpanProfil(f: {
   const ig = f.instagram.trim().replace(/^@/, "");
   if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) return gagal("Nama Instagram tidak valid.");
   const keunggulan = f.keunggulan.map((k) => bersih(k, 120)).filter(Boolean).slice(0, 10);
+  const misi = f.misi.map((k) => bersih(k, 200)).filter(Boolean).slice(0, 10);
   const format = f.format.filter((x) => ["pdf", "jpg", "png"].includes(x));
   if (!format.length) return gagal("Pilih minimal satu format berkas.");
 
   const { error } = await db.from("sekolah").update({
     nama: bersih(f.nama, 150), alamat: bersih(f.alamat, 300) || null, warna_aksen: f.warna,
     kontak_wa: nomorWa(f.wa) || null, peta_url: bersih(f.peta, 500) || null, instagram: ig || null,
-    keunggulan, format_berkas: format, tampil_kuota: f.tampilKuota, tampil_di_beranda: f.tampilDiBeranda, tampil_jumlah: f.tampilJumlah,
+    keunggulan, visi: bersih(f.visi, 500) || null, misi, format_berkas: format, tampil_kuota: f.tampilKuota, tampil_di_beranda: f.tampilDiBeranda, tampil_jumlah: f.tampilJumlah,
     akreditasi: bersih(f.akreditasi, 40) || null,
   }).eq("id", sekolah.id);
   if (error?.message.includes("keunggulan")) return gagal("Keunggulan terlalu banyak. Kurangi dulu, lalu simpan lagi.");

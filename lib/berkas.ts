@@ -18,6 +18,8 @@ export type SekolahPublik = {
   banner_path: string | null;
   banner_atur?: { x: number; y: number; z: number };
   keunggulan: string[];
+  visi?: string | null;
+  misi?: string[];
   kontak_wa: string | null;
   peta_url: string | null;
   instagram: string | null;

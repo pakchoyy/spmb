@@ -161,6 +161,30 @@ export default async function HalamanSekolah({ params }: Params) {
       <main className="relative mx-auto -mt-5 w-full max-w-2xl flex-1 px-4 pb-10 lg:grid lg:max-w-6xl lg:grid-cols-12 lg:items-start lg:gap-6">
         {/* layar lebar: kiri = kenali sekolah, kanan = cara mendaftar */}
         <div className="min-w-0 space-y-4 lg:col-span-7">
+        {(s.visi || (s.misi?.length ?? 0) > 0) && (
+          <section className={kartu}>
+            <h2 className="text-center font-serif text-xl font-bold">Visi dan misi</h2>
+            {s.visi && (
+              <blockquote className="mt-3 rounded-2xl p-4 text-center font-semibold leading-relaxed" style={{ background: "var(--muda)" }}>
+                <span className="mb-1 block text-xs font-bold uppercase tracking-wide" style={{ color: "var(--aksen)" }}>Visi</span>{s.visi}
+              </blockquote>
+            )}
+            {(s.misi?.length ?? 0) > 0 && (
+              <>
+                <h3 className="mt-4 text-xs font-bold uppercase tracking-wide" style={{ color: "var(--aksen)" }}>Misi</h3>
+                <ol className="mt-2 grid gap-2">
+                  {s.misi!.map((m, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold text-white" style={{ background: "var(--aksen)" }}>{i + 1}</span>
+                      <span className="min-w-0 break-words">{m}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </section>
+        )}
+
         {s.keunggulan.length > 0 && (
           <section className={kartu}>
             <h2 className="text-center font-serif text-xl font-bold">Keunggulan sekolah</h2>
