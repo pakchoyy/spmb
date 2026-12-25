@@ -6,6 +6,7 @@ import PasangApp from "@/components/pasang-app";
 import Notif from "./notif";
 import PilihMassal from "./pilih-massal";
 import UnduhZip from "./pendaftar/unduh-zip";
+import Terima from "./pendaftar/terima";
 import HapusIkon from "./pendaftar/hapus-ikon";
 import Statistik from "./statistik";
 import Cetak from "./pendaftar/[id]/cetak";
@@ -222,6 +223,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                     </div>
                   )}
                 </div>
+                {bisaUbah && !pilih && !lihatArsip && p.status === "Baru" && kurang === 0 && <div className="mt-2"><Terima id={p.id} nama={p.nama_anak} /></div>}
                 </div>
               </li>
             );
