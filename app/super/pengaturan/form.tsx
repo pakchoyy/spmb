@@ -15,8 +15,8 @@ export default function Form({ awal }: { awal: { lynk: string; harga: string; co
         <input className={input} inputMode="url" value={f.lynk} placeholder="https://bgy-store.vercel.app/produk/…" onChange={(e) => setF({ ...f, lynk: e.target.value })} />
       </Kolom>
       <Kolom label="Harga paket 1 tahun (Rp)"><input className={input} inputMode="numeric" value={f.harga} onChange={num("harga")} /></Kolom>
-      <Kolom label="Harga coret (promo, Rp)" bantu={<span className="text-neutral-600">Harga normal yang dicoret. Kosongkan bila tidak ada promo.</span>}><input className={input} inputMode="numeric" value={f.coret} onChange={num("coret")} /></Kolom>
-      <Kolom label="Promo berakhir (WIB)" bantu={<span className="text-neutral-600">Lewat waktu ini, harga coret hilang dan tampil harga biasa otomatis.</span>}><input type="datetime-local" className={input} value={f.promo} onChange={(e) => setF({ ...f, promo: e.target.value })} /></Kolom>
+      <Kolom label="Harga coret (promo, Rp)" bantu={<span className="text-neutral-600">Harga normal yang dicoret. Isi 0 untuk menghilangkannya.</span>}><input className={input} inputMode="numeric" value={f.coret} onChange={num("coret")} /></Kolom>
+      <Kolom label="Promo berakhir (WIB)" bantu={<span className="text-neutral-600">Boleh kosong. Kalau diisi, harga coret hilang otomatis setelah waktu ini.</span>}><input type="datetime-local" className={input} value={f.promo} onChange={(e) => setF({ ...f, promo: e.target.value })} /></Kolom>
       <Kolom label="Komisi per sekolah berlangganan (Rp)" bantu={<span className="text-neutral-600">Nominal dikunci per transaksi; perubahan hanya berlaku untuk pembayaran berikutnya.</span>}>
         <input className={input} inputMode="numeric" value={f.komisi} onChange={num("komisi")} />
       </Kolom>

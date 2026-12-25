@@ -11,7 +11,7 @@ export default function Syarat() {
 
       <Pasal no={1} judul="Pihak dan istilah">
         <Daftar butir={[
-          <><b>Penyedia</b>: pemilik dan pengelola Layanan <mark>[DIISI: nama penyedia/badan usaha]</mark>.</>,
+          <><b>Penyedia</b>: pemilik dan pengelola Layanan yaitu Pak Choy (Bantu Guru Yuk).</>,
           <><b>Sekolah</b>: lembaga pendidikan yang mendaftar, diwakili admin sekolah.</>,
           <><b>Orang tua</b>: pihak yang mengisi form pendaftaran untuk anaknya di halaman sekolah.</>,
           <><b>Alamat halaman</b>: alamat halaman sekolah, misalnya <code>yukmasuk/nama-sekolah</code>.</>,
@@ -33,12 +33,13 @@ export default function Syarat() {
 
       <Pasal no={4} judul="Langganan dan pembayaran">
         <Daftar butir={[
-          <>Paket berlaku 1 tahun sejak aktivasi pertama. Harga tercantum di halaman Langganan dan di beranda, dalam rupiah <mark>[DIISI: apakah sudah termasuk pajak]</mark>.</>,
-          "Pembelian dilakukan di platform Lynk dengan memakai email admin sekolah yang terdaftar. Pembayaran tidak diproses di dalam aplikasi.",
+          <>Paket berlaku 1 tahun sejak aktivasi pertama. Harga tercantum di halaman Langganan dan di beranda, dalam rupiah.</>,
+          "Pembelian dilakukan di toko daring Penyedia dengan memakai email admin sekolah yang terdaftar. Pembayaran tidak diproses di dalam aplikasi.",
           "Setelah pembayaran, kode aktivasi (SPMB-XXXXX) dikirim ke email admin. Kode berlaku sekali pakai dan dimasukkan di menu Langganan.",
           "Perpanjangan menambah 1 tahun dari tanggal berakhir, sehingga sisa masa aktif tidak hangus.",
-          "Penyedia mencocokkan email pembeli di Lynk dengan akun sekolah. Jika tidak cocok atau pembayaran tidak sah, Penyedia dapat membatalkan langganan dan menonaktifkan sekolah.",
-          <>Pengembalian dana: <mark>[DIISI: kebijakan refund; ikuti juga ketentuan Lynk]</mark>.</>,
+          "Penyedia mencocokkan email pembeli di toko dengan akun sekolah. Jika tidak cocok atau pembayaran tidak sah, Penyedia dapat membatalkan langganan dan menonaktifkan sekolah.",
+          "Pengembalian dana: sekolah bisa mencoba gratis 14 hari sebelum membeli, jadi pembayaran yang kode aktivasinya sudah dipakai tidak dikembalikan.",
+          "Dana dikembalikan penuh bila sekolah membayar dua kali, atau bila kode aktivasi tidak bisa dipakai karena kesalahan sistem dan tidak dapat Penyedia perbaiki. Ajukan paling lambat 7 hari setelah pembayaran lewat WhatsApp atau email, dengan bukti bayar.",
         ]} />
       </Pasal>
 
@@ -48,7 +49,7 @@ export default function Syarat() {
           "Sesudahnya sekolah menjadi nonaktif: beranda admin dan form ditutup, sedangkan halaman informasi sekolah dan cek status tetap dapat dibuka.",
           "Data sekolah dan pendaftar tetap tersimpan. Sekolah dapat mengunduh seluruh data (Excel) pada masa tenggang maupun nonaktif.",
           "Langganan kembali berjalan setelah kode aktivasi baru dimasukkan, selama sekolah tidak dibatalkan atau dinonaktifkan oleh Penyedia.",
-          <>Penyedia dapat menghapus data sekolah nonaktif setelah <mark>[DIISI: jangka waktu]</mark> dengan pemberitahuan lebih dulu ke email admin.</>,
+          <>Penyedia dapat menghapus data sekolah nonaktif setelah memberi tahu lebih dulu ke email admin.</>,
         ]} />
       </Pasal>
 
@@ -58,7 +59,7 @@ export default function Syarat() {
           "Slug tidak boleh meniru, menyesatkan, atau mengaku sebagai sekolah atau lembaga lain.",
           "Slug dikunci setelah dibagikan. Perubahan dilakukan Penyedia atas permintaan sekolah; slug lama dialihkan ke slug baru agar QR yang sudah tercetak tetap berfungsi.",
           "Pengunjung dapat melaporkan halaman yang mencurigakan. Penyedia berhak menonaktifkan sekolah dan mencabut slug yang melanggar ketentuan ini.",
-          <>Slug milik sekolah yang hanya mencoba dan tidak berlangganan dapat dilepas setelah <mark>[DIISI: jumlah bulan]</mark>.</>,
+          <>Slug milik sekolah yang hanya mencoba dan tidak berlangganan dapat dilepas untuk sekolah lain setelah Penyedia memberi tahu admin.</>,
         ]} />
       </Pasal>
 
@@ -86,7 +87,7 @@ export default function Syarat() {
         <Daftar butir={[
           "Penyedia berupaya menjaga Layanan tetap tersedia, terutama pada masa pendaftaran, tetapi tidak menjamin Layanan bebas gangguan. Layanan dapat terhenti karena pemeliharaan atau gangguan penyedia infrastruktur.",
           "Penyedia melakukan ekspor data berkala sebagai cadangan, tetapi sekolah dianjurkan mengunduh data sendiri secara rutin.",
-          <>Sejauh diizinkan hukum, tanggung jawab Penyedia kepada sekolah dibatasi sebesar biaya langganan yang dibayar dalam <mark>[DIISI: periode, mis. 12 bulan terakhir]</mark>.</>,
+          <>Sejauh diizinkan hukum, tanggung jawab Penyedia kepada sekolah dibatasi sebesar biaya langganan yang dibayar dalam 12 bulan terakhir.</>,
         ]} />
       </Pasal>
 
@@ -99,7 +100,7 @@ export default function Syarat() {
       </Pasal>
 
       <Pasal no={12} judul="Hukum yang berlaku">
-        <p>Ketentuan ini tunduk pada hukum Republik Indonesia. Sengketa diupayakan diselesaikan secara musyawarah, dan bila tidak berhasil, melalui <mark>[DIISI: pengadilan negeri/domisili]</mark>.</p>
+        <p>Ketentuan ini tunduk pada hukum Republik Indonesia. Sengketa diupayakan diselesaikan secara musyawarah, dan bila tidak berhasil, melalui pengadilan yang berwenang di Indonesia.</p>
       </Pasal>
     </KerangkaHukum>
   );

@@ -9,12 +9,12 @@ export function KerangkaHukum({ judul, children }: { judul: string; children: Re
       <p className="mt-1 text-sm text-neutral-600">Berlaku sejak {TANGGAL_BERLAKU}</p>
       {MASIH_DRAF && (
         <p role="note" className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          <b>Draf.</b> Dokumen ini belum ditinjau ahli hukum dan dapat berubah. Bagian bertanda <mark>[DIISI]</mark> menunggu keputusan penyedia.
+          <b>Draf.</b> Dokumen ini belum ditinjau ahli hukum dan dapat berubah.
         </p>
       )}
       <article className="mt-6 space-y-6 leading-relaxed">{children}</article>
       <p className="mt-10 border-t pt-4 text-sm text-neutral-600">
-        Pertanyaan: {EMAIL_KONTAK ? <a className="tautan" href={`mailto:${EMAIL_KONTAK}`}>{EMAIL_KONTAK}</a> : <mark>[DIISI: email kontak]</mark>}
+        Pertanyaan: <a className="tautan" href={`mailto:${EMAIL_KONTAK}`}>{EMAIL_KONTAK}</a>
         {" · "}<Link className="tautan" href="/syarat">Syarat dan Ketentuan</Link>{" · "}<Link className="tautan" href="/privasi">Kebijakan Privasi</Link>
       </p>
     </main>

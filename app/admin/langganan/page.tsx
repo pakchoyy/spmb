@@ -77,7 +77,7 @@ export default async function Langganan({ searchParams }: PageProps<"/admin/lang
           <h2 className="font-bold">{st.status === "aktif" ? "Perpanjang langganan" : "Paket 1 tahun"}</h2>
           {harga && (
             <div>
-              {harga.promoAktif && <p className="text-sm font-bold text-[#8a5a00]">Promo sampai {tglPromo(harga.promoSampai!)}</p>}
+              {harga.promoSampai && <p className="text-sm font-bold text-[#8a5a00]">Promo sampai {tglPromo(harga.promoSampai)}</p>}
               {harga.coret && <s className="block text-lg text-neutral-500">{rupiahHarga(harga.coret)}</s>}
               <p className="font-serif text-4xl font-bold">{rupiahHarga(harga.harga)}<span className="font-sans text-base font-normal text-neutral-600"> / tahun</span></p>
               <p className="mt-2 inline-block rounded-full bg-[var(--mint-muda)] px-3 py-1 text-sm font-bold text-[#0b6b52]">Sekitar {perBulan(harga.harga)} sebulan</p>

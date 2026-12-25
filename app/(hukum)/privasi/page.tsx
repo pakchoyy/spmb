@@ -11,7 +11,7 @@ export default function Privasi() {
       <Pasal no={1} judul="Siapa yang mengelola data">
         <Daftar butir={[
           <><b>Sekolah</b> yang Anda daftari menentukan data apa yang diminta dan memakainya untuk proses SPMB. Sekolah adalah pihak yang berhubungan langsung dengan Anda tentang data anak.</>,
-          <><b>Penyedia aplikasi</b> <mark>[DIISI: nama penyedia]</mark> menyediakan sistem dan memproses data atas nama sekolah.</>,
+          <><b>Penyedia aplikasi</b> (Pak Choy, pengelola Bantu Guru Yuk) menyediakan sistem dan memproses data atas nama sekolah.</>,
         ]} />
       </Pasal>
 
@@ -42,7 +42,7 @@ export default function Privasi() {
         <Daftar butir={[
           "Admin sekolah yang Anda daftari, hanya untuk data sekolahnya sendiri. Sekolah lain tidak dapat melihatnya.",
           "Penyedia aplikasi, terbatas untuk pemeliharaan, keamanan, dan menangani permintaan dukungan.",
-          "Penyedia infrastruktur yang kami pakai untuk menyimpan dan menjalankan sistem (basis data, penyimpanan berkas, hosting, dan pengiriman email) sebagai pemroses data. Penyedia ini dapat berada di luar Indonesia: lokasi saat ini <mark>[DIISI: wilayah server]</mark>.",
+          "Penyedia infrastruktur yang kami pakai untuk menyimpan dan menjalankan sistem (basis data, penyimpanan berkas, hosting, dan pengiriman email) sebagai pemroses data. Penyedia ini dapat berada di luar Indonesia.",
           "Pihak berwenang bila diwajibkan oleh hukum.",
         ]} />
       </Pasal>
@@ -60,7 +60,7 @@ export default function Privasi() {
         <Daftar butir={[
           "Selama sekolah berlangganan, dan tetap tersimpan setelah sekolah nonaktif sampai dihapus.",
           "Sekolah dapat mengarsipkan atau menghapus data pendaftar tahun lalu. Penghapusan menghapus pula berkasnya.",
-          <>Data sekolah nonaktif dapat dihapus setelah <mark>[DIISI: jangka waktu]</mark> dengan pemberitahuan ke admin sekolah.</>,
+          <>Data sekolah nonaktif dapat dihapus setelah kami memberi tahu admin sekolah lewat email.</>,
         ]} />
       </Pasal>
 

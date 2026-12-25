@@ -104,7 +104,7 @@ export async function simpanPengaturan(f: { lynk: string; harga: string; coret: 
   const harga = angka(f.harga), komisi = angka(f.komisi), batas = angka(f.batas), coret = angka(f.coret);
   const promo = f.promo ? `${f.promo}:00+07:00` : null;
   if (promo && Number.isNaN(new Date(promo).getTime())) return gagal("Tanggal promo tidak valid.");
-  if (coret !== null && harga !== null && coret <= harga) return gagal("Harga coret harus lebih besar dari harga biasa.");
+  if (coret && harga !== null && coret <= harga) return gagal("Harga coret harus lebih besar dari harga biasa.");
   for (const n of [harga, komisi, batas]) if (n !== null && (!Number.isInteger(n) || n < 0)) return gagal("Nominal harus angka bulat 0 atau lebih.");
   if (komisi === null || batas === null) return gagal("Isi nominal komisi dan batas pencairan.");
 

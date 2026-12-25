@@ -25,7 +25,7 @@ export default function Aksi({ id, slug, email, dibatalkan, nonaktif, terverifik
         </button>
       </Kartu>
 
-      <Kartu judul="Status sekolah" bantu="Batalkan bila email pembelian di Lynk tidak cocok. Sekolah tidak bisa membuka dirinya sendiri dengan kode baru.">
+      <Kartu judul="Status sekolah" bantu="Batalkan bila email pembelian di toko tidak cocok. Sekolah tidak bisa membuka dirinya sendiri dengan kode baru.">
         <div className="grid gap-2">
           <button className={`${tbl} ${dibatalkan ? "border-green-700 text-green-800" : "border-red-700 text-red-800"}`} disabled={status.pending}
             onClick={() => confirm(dibatalkan ? "Pulihkan langganan?" : "Batalkan langganan sekolah ini?") && status.jalankan(() => setBatal(id, !dibatalkan))}>

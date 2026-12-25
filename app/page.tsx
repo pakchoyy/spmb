@@ -196,10 +196,10 @@ export default async function Beranda() {
               <p className="font-semibold text-neutral-600">Paket tahunan</p>
               {harga
                 ? <div className="mt-1">
-                    {harga.promoAktif && (
+                    {harga.promoSampai && (
                       <p className="flex items-center justify-center gap-2 text-sm font-bold text-[#8a5a00]">
                         <span className="rounded-full bg-[var(--kuning)] px-2.5 py-0.5 text-[#14204a]">PROMO PEMBUKAAN</span>
-                        <span>s.d. {tglPromo(harga.promoSampai!)}</span>
+                        <span>s.d. {tglPromo(harga.promoSampai)}</span>
                       </p>
                     )}
                     <p className="mt-1 flex flex-wrap items-baseline justify-center gap-3 font-serif text-4xl font-bold">
