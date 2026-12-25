@@ -37,12 +37,18 @@ export async function simpanProfil(f: {
   const format = f.format.filter((x) => ["pdf", "jpg", "png"].includes(x));
   if (!format.length) return gagal("Pilih minimal satu format berkas.");
 
-  const { error } = await db.from("sekolah").update({
+  const isi = {
     nama: bersih(f.nama, 150), alamat: bersih(f.alamat, 300) || null, warna_aksen: f.warna,
     kontak_wa: nomorWa(f.wa) || null, peta_url: bersih(f.peta, 500) || null, instagram: ig || null,
     keunggulan, visi: bersih(f.visi, 500) || null, misi, format_berkas: format, tampil_kuota: f.tampilKuota, tampil_di_beranda: f.tampilDiBeranda, tampil_jumlah: f.tampilJumlah,
     akreditasi: bersih(f.akreditasi, 40) || null,
-  }).eq("id", sekolah.id);
+  };
+  let { error } = await db.from("sekolah").update(isi).eq("id", sekolah.id);
+  // kolom visi/misi belum ada (migrasi 0038 belum dijalankan): simpan sisanya saja
+  if (error && /visi|misi/.test(error.message)) {
+    const { visi: _v, misi: _m, ...tanpa } = isi;
+    ({ error } = await db.from("sekolah").update(tanpa).eq("id", sekolah.id));
+  }
   if (error?.message.includes("keunggulan")) return gagal("Keunggulan terlalu banyak. Kurangi dulu, lalu simpan lagi.");
   if (error) return gagal(pesanDb(error));
   tampilkan(sekolah.slug);
