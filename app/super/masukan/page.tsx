@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Kembali } from "@/components/kembali";
 import { wajibPemilik } from "@/lib/pemilik";
 import { tglId } from "@/lib/pendaftar";
 import TombolSelesai from "./tombol";
@@ -15,8 +14,7 @@ export default async function MasukanSuper({ searchParams }: PageProps<"/super/m
   if (!semua) q = q.eq("selesai", false);
   const { data } = await q;
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-4 px-4 pb-6 pt-4">
-      <Kembali href="/super">Pantau sekolah</Kembali>
+    <main className="mx-auto w-full max-w-2xl space-y-4 px-4 pb-6 pt-5">
       <div className="flex items-end justify-between gap-2">
         <h1 className="font-serif text-2xl font-bold">Masukan sekolah</h1>
         <Link className="tautan text-sm" href={semua ? "/super/masukan" : "/super/masukan?semua=1"}>{semua ? "Hanya yang belum" : "Tampilkan semua"}</Link>

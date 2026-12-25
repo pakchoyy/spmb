@@ -18,14 +18,15 @@ export default function BuatKode({ email: awal = "", kunci = false, wa = null }:
     <section className="space-y-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5">
       <h2 className="flex items-center gap-2 font-bold"><KeyRound className="size-5 text-[var(--biru)]" aria-hidden />Buat kode aktivasi</h2>
       <p className="text-sm text-neutral-600">Untuk pembeli yang kodenya kedaluwarsa atau kesulitan. Kode berlaku 24 jam, sekali pakai, menambah 1 tahun.</p>
-      <div className="flex gap-2">
-        {!kunci && <input className={input} type="email" placeholder="email admin sekolah" value={email} onChange={(e) => setEmail(e.target.value)} />}
-        <button className="btn btn-utama shrink-0" disabled={pending || !email} onClick={() => {
+      <div className="space-y-2">
+        {!kunci && <input className={input} type="email" aria-label="Email admin sekolah" placeholder="Email admin sekolah" value={email} onChange={(e) => setEmail(e.target.value)} />}
+        <button className="btn btn-utama w-full" disabled={pending || !email} onClick={() => {
           setGalat("");
           start(async () => { const r = await buatKodePemilik(email); if (r.ok) setKode(r.kode); else setGalat(r.pesan); });
-        }}>{pending ? "Membuat…" : kunci ? `Buat kode untuk ${email}` : "Buat kode"}</button>
+        }}>{pending ? "Membuat…" : "Buat kode"}</button>
       </div>
       <Galat>{galat}</Galat>
+      {kunci && !kode && <p className="break-all text-center text-xs text-neutral-600">Untuk {email}</p>}
       {kode && (
         <div className="space-y-2 rounded-2xl bg-[var(--biru-muda)] p-3">
           <p className="text-center font-mono text-2xl font-bold tracking-widest text-[var(--biru-tua)]">{kode}</p>

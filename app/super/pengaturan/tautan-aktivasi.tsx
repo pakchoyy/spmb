@@ -13,7 +13,7 @@ export default function TautanAktivasi({ url }: { url: string }) {
   return (
     <section className="space-y-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5">
       <h2 className="font-bold">Tautan setelah bayar (untuk BGY Store)</h2>
-      <p className="text-sm text-neutral-600">Tempel di produk SPMB Zone di BGY Store sebagai tautan yang diterima pembeli setelah bayar. Pembeli mengisi email admin sekolah → dapat kode sekali pakai yang berlaku 1 jam.</p>
+      <p className="text-sm text-neutral-600">Tempel di produk SPMB Zone di BGY Store sebagai tautan yang diterima pembeli setelah bayar. Pembeli mengisi email admin sekolah, lalu mendapat kode sekali pakai yang berlaku 1 jam.</p>
       <code className="block break-all rounded-2xl bg-neutral-50 p-3 text-xs">{url}</code>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className="btn btn-pil btn-lembut" onClick={async () => { await navigator.clipboard.writeText(url).catch(() => {}); setSalin(true); }}>
@@ -24,7 +24,7 @@ export default function TautanAktivasi({ url }: { url: string }) {
           <RefreshCw className="size-4" aria-hidden />Ganti token
         </button>
       </div>
-      <p className="text-xs text-neutral-500">Ganti token bila tautan tersebar. Setiap kode yang dibuat tercatat di Catatan terbaru (kode_dibuat) untuk dicocokkan dengan pesanan.</p>
+      <p className="text-xs text-neutral-500">Ganti token bila tautan tersebar. Setiap kode yang dibuat tercatat di menu Buat kode, untuk dicocokkan dengan pesanan.</p>
       <Galat>{a.galat}</Galat>
     </section>
   );
