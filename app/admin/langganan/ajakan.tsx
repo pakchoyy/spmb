@@ -36,7 +36,7 @@ export default function Ajakan({ a, situs, namaSekolah }: { a: Ajakan; situs: st
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <a href={`https://wa.me/?text=${encodeURIComponent(ajak)}`} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-pil"><IkonWa className="size-4" />Bagikan ke WA</a>
+          <a href={`https://wa.me/?text=${encodeURIComponent(ajak)}`} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-pil"><IkonWa className="size-4" />Kirim WA</a>
           <SalinTeks teks={tautan} label="Salin tautan" ikon />
         </div>
 

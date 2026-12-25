@@ -76,7 +76,7 @@ export default async function Pengaturan() {
         <p className="mt-1 text-sm text-white/85">Atur tampilan halaman dan isi formulir pendaftaran.</p>
         <Link href={`/${sekolah.slug}`} target="_blank" className="btn btn-pil btn-kuning mt-4"><Eye className="size-4" aria-hidden />Lihat seperti orang tua</Link>
       </header>
-      {!bisaUbah && <p className="mt-3 rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm">Langganan tidak aktif, pengaturan hanya bisa dibaca. <Link className="tautan" href="/admin/langganan">Kelola langganan</Link></p>}
+      {!bisaUbah && <p className="mt-3 rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm">Pengaturan bisa dilihat, tetapi belum bisa diubah.</p>}
       <p className="mt-4 px-1 text-sm text-neutral-600">Isi berurutan dari atas. Ketuk bagian untuk membuka; setiap bagian punya tombol simpan sendiri.</p>
       <div className="mt-2 space-y-3">
         <h2 className="px-1 pt-3 text-xs font-bold uppercase tracking-wider text-neutral-500"><span className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-[var(--biru)] text-[11px] text-white">1</span>Kenalkan sekolah</h2>

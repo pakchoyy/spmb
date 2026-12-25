@@ -12,12 +12,12 @@ import { Footer } from "@/components/footer";
 import { SekolahMarquee, type SekolahPengguna } from "@/components/sekolah-marquee";
 import { Testimoni, type TestimoniPublik } from "@/components/testimoni";
 import TombolCoba from "./tombol-coba";
-import { hargaTampil, rupiahHarga, tglPromo, type HargaPaket } from "@/lib/harga";
+import { hargaTampil, perBulan, rupiahHarga, tglPromo, type HargaPaket } from "@/lib/harga";
 
 export const revalidate = 3600; // harga dan daftar sekolah cukup segar tiap jam
 
 export const metadata: Metadata = {
-  title: `${NAMA_APP} — Halaman SPMB sendiri untuk sekolah`,
+  title: `${NAMA_APP}: halaman SPMB sendiri untuk sekolah`,
   description: "Sekolah mendapat halaman SPMB sendiri. Orang tua daftar dari HP tanpa akun, sekolah memeriksa berkas dengan mudah.",
 };
 
@@ -61,7 +61,7 @@ const KENAPA = [
 
 const FAQ = [
   ["Apakah orang tua perlu membuat akun?", "Tidak. Orang tua mengisi form, mengunggah berkas, lalu mendapat nomor pendaftaran. Status bisa dicek dengan nomor itu dan tanggal lahir anak."],
-  ["Bagaimana cara berlangganan?", "Beli paket tahunan memakai email admin sekolah. Kode aktivasi dikirim ke email itu, lalu dimasukkan di menu Langganan."],
+  ["Bagaimana cara berlangganan?", "Beli paket tahunan memakai email admin sekolah. Kode aktivasi muncul setelah pembayaran, lalu masukkan kodenya di menu Langganan."],
   ["Bagaimana jika langganan habis?", "Ada masa tenggang 3 hari: data masih bisa dilihat, tetapi pendaftaran ditutup. Setelah itu halaman pendaftaran nonaktif, data tetap tersimpan dan bisa diunduh ke Excel."],
   ["Apakah zonasi atau nilai dihitung otomatis?", "Belum. Sekolah menetapkan hasil setelah memeriksa data dan berkas, lalu bisa menghubungi orang tua lewat tombol WhatsApp."],
   ["Berapa lama data disimpan?", "Selama sekolah berlangganan, dan tetap tersimpan setelah nonaktif. Admin bisa mengarsipkan atau menghapus data tahun lalu."],
@@ -206,10 +206,11 @@ export default async function Beranda() {
                       {harga.coret && <s className="text-2xl font-normal text-neutral-400">{rupiahHarga(harga.coret)}</s>}
                       <span>{rupiahHarga(harga.harga)}<span className="text-base font-normal text-neutral-600"> / tahun</span></span>
                     </p>
+                    <p className="mx-auto mt-3 w-fit rounded-full bg-[var(--mint-muda)] px-3 py-1 text-sm font-bold text-[#0b6b52]">Sekitar {perBulan(harga.harga)} sebulan</p>
                   </div>
                 : <p className="mt-1 font-serif text-2xl font-bold">Tanyakan harga terbaik</p>}
               <ul className="mt-4 space-y-2 text-left">
-                {["Pendaftar tanpa batas jumlah", "Semua fitur, tanpa biaya tambahan", "Data bisa diunduh kapan saja"].map((x) => (
+                {["Tidak perlu membuat web, menyewa hosting, atau membeli domain", "Pendaftar tanpa batas jumlah", "Semua fitur, tanpa biaya tambahan", "Data bisa diunduh kapan saja"].map((x) => (
                   <li key={x} className="flex gap-2"><BadgeCheck className="size-5 shrink-0 text-[var(--mint)]" aria-hidden />{x}</li>
                 ))}
               </ul>

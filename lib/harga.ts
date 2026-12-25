@@ -9,3 +9,5 @@ export function hargaTampil(p: { harga_paket: number | null; harga_coret: number
 
 export const rupiahHarga = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 export const tglPromo = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+/** Harga setahun dibagi 12, dibulatkan ke atas ke ratusan supaya tidak menjanjikan lebih murah dari aslinya. */
+export const perBulan = (setahun: number) => rupiahHarga(Math.ceil(setahun / 12 / 100) * 100);

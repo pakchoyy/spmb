@@ -143,7 +143,7 @@ const ADMIN: Langkah[] = [
   },
   {
     judul: "Berlangganan",
-    teks: "Buka Langganan dan ketuk Beli sekarang. Kode aktivasi dikirim ke email admin; masukkan kodenya di halaman yang sama.",
+    teks: "Buka Langganan dan ketuk Beli paket 1 tahun. Setelah bayar, salin kode aktivasi yang muncul, lalu masukkan di halaman yang sama.",
     tips: "Perpanjangan menambah 1 tahun dari tanggal berakhir, sisa hari tidak hilang.",
     gambar: (
       <Layar judul="Langganan" label="Layar langganan">

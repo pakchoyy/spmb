@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SPMB Zone — SPMB",
+    name: "SPMB Zone",
     short_name: "SPMB Zone",
     description: "Pendaftaran SPMB online untuk sekolah.",
     start_url: "/",

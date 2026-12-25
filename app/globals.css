@@ -44,7 +44,7 @@ a { text-decoration: none; }
 .btn-garis { border: 2px solid var(--biru); color: var(--biru); background: #fff; }
 .btn-lembut { background: var(--biru-muda); color: var(--biru-tua); }
 .btn-wa { background: #1faa59; color: #fff; }
-.btn-pil { min-height: 2.25rem; padding: 0 .9rem; border-radius: 999px; font-size: .875rem; }
+.btn-pil { min-height: 2.5rem; padding: 0 .9rem; border-radius: 999px; font-size: .875rem; }
 .tautan { color: var(--biru); font-weight: 600; }
 
 /* Deretan logo sekolah: bergerak dari kanan ke kiri, berhenti saat disentuh. */

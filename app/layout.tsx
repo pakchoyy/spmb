@@ -11,7 +11,7 @@ export const viewport: Viewport = { themeColor: "#2449d8" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://spmbz.web.id"),
-  title: "SPMB Zone — Web SPMB Custom untuk sekolah anda",
+  title: "SPMB Zone: web SPMB custom untuk sekolah Anda",
   description: "Pendaftaran SPMB online untuk sekolah. Halaman SPMB sendiri, periksa berkas dengan mudah.",
   icons: { icon: [{ url: "/api/ikon/192?v=3", type: "image/png" }], apple: "/api/ikon/180?v=3" },
   appleWebApp: { capable: true, title: "SPMB Zone", statusBarStyle: "default" },

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { wajibAdmin } from "@/lib/sekolah-saya";
 import { bacaFilter, kueri, linkWa, STATUS, tglId, WARNA_STATUS } from "@/lib/pendaftar";
 import PasangApp from "@/components/pasang-app";
+import PilihKirim from "./pilih-kirim";
 import Notif from "./notif";
 import PilihMassal, { PilihSemua } from "./pilih-massal";
 import UnduhZip from "./pendaftar/unduh-zip";
@@ -106,7 +107,6 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
         </div>
       </header>
 
-      <PasangApp ikon="/api/ikon/192?v=3" nama="Admin SPMB" judul="Pasang aplikasi admin" teks="Buka dasbor langsung dari layar utama HP." kunci="pasang-admin" />
       <Notif />
 
       {!awalSelesai && (
@@ -141,7 +141,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
 
       {profil?.umumkan_pada && new Date(profil.umumkan_pada).getTime() > kini() && (
         <Link href="/admin/pengaturan#pengumuman" className="block rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm print:hidden">
-          🔒 Hasil seleksi disembunyikan dari orang tua sampai <b>{tglId(profil.umumkan_pada, true)}</b>. Ketuk untuk mengubah.
+          Hasil seleksi disembunyikan dari orang tua sampai <b>{tglId(profil.umumkan_pada, true)}</b>. Ketuk untuk mengubah.
         </Link>
       )}
 
@@ -158,8 +158,6 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
         })}
       </section>
 
-      <Statistik baris={stat ?? []} jalur={(daftarJalur ?? []) as { id: string; nama: string; kuota: number | null }[]} kini={kini()} />
-      {mintaTestimoni && <TestimoniForm awal={testimoniSaya ?? null} />}
       {r.arsip > 0 && !lihatArsip && <Link className="tautan block text-center text-sm print:hidden" href="/admin?arsip=1">Lihat arsip tahun lalu ({r.arsip})</Link>}
 
       <section id="daftar" className="space-y-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
@@ -170,15 +168,17 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
         {lihatArsip && <p className="rounded-2xl bg-[var(--biru-muda)] p-3 text-sm">Anda melihat data yang sudah diarsipkan. <Link className="tautan" href="/admin">Kembali ke pendaftar aktif</Link></p>}
         <form className="grid grid-cols-2 gap-2 print:hidden" action="/admin">
           {lihatArsip && <input type="hidden" name="arsip" value="1" />}
-          <label className="relative col-span-2"><Search className="absolute left-3 top-3.5 size-5 text-neutral-400" aria-hidden />
-            <input name="q" defaultValue={f.q} placeholder="Cari nama atau nomor" className="h-12 w-full rounded-xl border border-neutral-300 bg-white pl-10 pr-3" /></label>
-          <select name="status" defaultValue={f.status ?? ""} className="h-12 rounded-xl border border-neutral-300 bg-white px-3">
-            <option value="">Semua status</option>{STATUS.map((s) => <option key={s}>{s}</option>)}
-          </select>
-          <select name="jalur" defaultValue={f.jalur ?? ""} className="h-12 rounded-xl border border-neutral-300 bg-white px-3">
-            <option value="">Semua jalur</option>{(daftarJalur ?? []).map((j) => <option key={j.id} value={j.id}>{j.nama}</option>)}
-          </select>
-          <button className="btn btn-utama col-span-2">Cari</button>
+          <div className="col-span-2 flex gap-2">
+            <label className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3.5 size-5 text-neutral-400" aria-hidden />
+              <input name="q" defaultValue={f.q} aria-label="Cari nama atau nomor" placeholder="Nama atau nomor" className="h-12 w-full rounded-xl border border-neutral-300 bg-white pl-10 pr-3" /></label>
+            <button className="btn btn-utama px-5">Cari</button>
+          </div>
+          <PilihKirim name="status" aria-label="Saring status" defaultValue={f.status ?? ""}>
+            <option value="">Status</option>{STATUS.map((s) => <option key={s}>{s}</option>)}
+          </PilihKirim>
+          <PilihKirim name="jalur" aria-label="Saring jalur" defaultValue={f.jalur ?? ""}>
+            <option value="">Jalur</option>{(daftarJalur ?? []).map((j) => <option key={j.id} value={j.id}>{j.nama}</option>)}
+          </PilihKirim>
         </form>
 
         <div className="space-y-2 sm:flex sm:items-center sm:justify-between sm:gap-2 sm:space-y-0">
@@ -209,24 +209,22 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                 <div className="flex items-start justify-between gap-3">
                   <Link href={`/admin/pendaftar/${p.id}`} className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{p.nama_anak}</p>
-                    <p className="text-sm text-neutral-600">{p.nomor}{j && ` · ${j.nama}`} · {tglId(p.dibuat_pada)}</p>
+                    <p className="text-sm text-neutral-600">{p.nomor}{j && ` · ${j.nama}`} · <span className="whitespace-nowrap">{tglId(p.dibuat_pada)}</span></p>
                     <p className="flex items-center gap-0.5 text-sm font-semibold text-[var(--biru)] print:hidden">Lihat data dan berkas<ChevronRight className="size-4" aria-hidden /></p>
                   </Link>
                   <span className={`shrink-0 rounded-full px-3 py-0.5 text-xs font-bold ${WARNA_STATUS[p.status]}`}>{p.status}</span>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 whitespace-nowrap text-xs">
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 whitespace-nowrap text-xs empty:hidden">
                     {!!j?.syarat_berkas.length && <span className={`rounded-full px-2 py-0.5 ${kurang ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"}`}>{kurang ? `Kurang ${kurang} berkas` : "Berkas lengkap"}</span>}
-                    {p.daftar_ulang_pada && <span className="rounded-full bg-[var(--mint-muda)] px-2 py-0.5 font-semibold text-[#0b6b52]">✓ Daftar ulang</span>}
-                    {ganda.has(p.id) && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">⚠ Kemungkinan ganda</span>}
-                  </div>
-                    <div className="ml-auto flex shrink-0 gap-1.5 print:hidden">
+                    {p.daftar_ulang_pada && <span className="rounded-full bg-[var(--mint-muda)] px-2 py-0.5 font-semibold text-[#0b6b52]">Sudah daftar ulang</span>}
+                    {ganda.has(p.id) && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">Kemungkinan ganda</span>}
+                </div>
+                <div className="mt-2 flex items-center justify-end gap-1.5 print:hidden">
+                  {bisaUbah && !lihatArsip && p.status === "Baru" && kurang === 0 && <div className="mr-auto min-w-0 flex-1 sm:max-w-48"><Terima id={p.id} nama={p.nama_anak} /></div>}
                       {wa && <a href={wa} rel="noopener noreferrer" aria-label={`WhatsApp orang tua ${p.nama_anak}`} title="WhatsApp" className="grid size-11 place-items-center rounded-xl bg-[#1faa59] text-white transition active:scale-95"><IkonWa className="size-5" aria-hidden /></a>}
                       {bisaUbah && <Link href={`/admin/pendaftar/${p.id}/ubah`} aria-label={`Ubah ${p.nama_anak}`} title="Ubah" className="grid size-11 place-items-center rounded-xl bg-[var(--biru-muda)] text-[var(--biru)] transition active:scale-95"><Pencil className="size-5" aria-hidden /></Link>}
                       {bisaUbah && <HapusIkon id={p.id} nama={p.nama_anak} nomor={p.nomor} />}
-                    </div>
                 </div>
-                {bisaUbah && !lihatArsip && p.status === "Baru" && kurang === 0 && <div className="mt-2"><Terima id={p.id} nama={p.nama_anak} /></div>}
                 </div>
               </li>
             );
@@ -245,6 +243,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
 
       {bisaPilih && <PilihMassal sekolah={sekolah.slug} bisaUbah={bisaUbah} />}
 
+      <Statistik baris={stat ?? []} jalur={(daftarJalur ?? []) as { id: string; nama: string; kuota: number | null }[]} kini={kini()} />
+      <PasangApp ikon="/api/ikon/192?v=3" nama="Admin SPMB" judul="Pasang aplikasi admin" teks="Buka dasbor langsung dari layar utama HP." kunci="pasang-admin" />
+      {mintaTestimoni && <TestimoniForm awal={testimoniSaya ?? null} />}
       <Link href="/admin/masukan" className="flex items-center gap-3 rounded-3xl bg-[var(--ungu-muda)] p-4 print:hidden">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white"><Lightbulb className="size-6 text-[var(--ungu)]" aria-hidden /></span>
         <span className="min-w-0 flex-1"><b className="block">Minta fitur atau beri saran</b><span className="block text-sm text-neutral-700">Bantu kami membuat aplikasi ini lebih baik.</span></span>
