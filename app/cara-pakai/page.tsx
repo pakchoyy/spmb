@@ -81,7 +81,7 @@ const ADMIN: Langkah[] = [
         <Kartu y={140} h={92} warna="#fff" />
         <Kolom y={156} label="Nama isian" isi="Pekerjaan orang tua" />
         <Teks x={30} y={196} t="Jenis: Pilihan   ☑ Wajib diisi" ukuran={7.5} warna="#55607a" />
-        <Tombol y={206} teks="Tambah isian" />
+        <Tombol y={206} teks="Simpan isian" />
         <Ketuk x={146} y={216} />
       </Layar>
     ),

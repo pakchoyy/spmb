@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Galat, Kolom, input, tombol } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
+import BelumSimpan from "@/components/belum-simpan";
+import { pisahBerkas } from "@/lib/daftar-berkas";
 import { hapusJalur, simpanJalur } from "./actions";
 
 export type JalurAdmin = {
@@ -15,18 +17,22 @@ const NAMA = ["Reguler", "Domisili", "Afirmasi", "Prestasi", "Mutasi"];
 export const keWib = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 16) : "");
 export const dariWib = (v: string) => (v ? `${v}:00+07:00` : "");
 
-function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; dipakai: string[] }) {
-  const [f, setF] = useState({
+function Baris({ j, bisaUbah, dipakai, onSimpan }: { j?: JalurAdmin; bisaUbah: boolean; dipakai: string[]; onSimpan: (pesan: string) => void }) {
+  const [awal] = useState({
     nama: j?.nama ?? NAMA.find((n) => !dipakai.includes(n)) ?? "Domisili",
     aktif: j?.aktif ?? true, kuota: j?.kuota?.toString() ?? "", buka: keWib(j?.buka ?? null), tutup: keWib(j?.tutup ?? null),
     syarat: (j?.syarat_berkas ?? []).join("\n"),
   });
-  const { pending, galat, tersimpan, jalankan } = useAksi();
+  const [f, setF] = useState(awal);
+  const berkas = pisahBerkas(f.syarat);
+  const inti = (x: typeof f) => JSON.stringify({ ...x, syarat: pisahBerkas(x.syarat) });
+  const kotor = inti(f) !== inti(awal);
+  const { pending, galat, jalankan } = useAksi();
   const terisi = j?.terisi ?? 0;
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
 
   const syarat = (
-    <Kolom label="Syarat berkas (satu per baris)" bantu={<span className="text-neutral-600">Contoh: Kartu Keluarga, Akta Kelahiran. Setelah mengisi formulir, orang tua diminta memotret/mengunggah setiap berkas ini dari HP.</span>}>
+    <Kolom label="Syarat berkas (pisahkan dengan koma atau baris baru)" bantu={<span className="text-neutral-600">{berkas.length ? <>Orang tua diminta mengunggah <b>{berkas.length} berkas</b>: {berkas.join(" · ")}</> : "Contoh: Kartu Keluarga, Akta Kelahiran"}</span>}>
       <textarea className="min-h-24 w-full rounded-xl border border-neutral-300 bg-white p-3 outline-none focus:border-[var(--biru)] focus:ring-4 focus:ring-[var(--biru-muda)]" value={f.syarat} onChange={(e) => set({ syarat: e.target.value })} />
     </Kolom>
   );
@@ -34,8 +40,8 @@ function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; di
   return (
     <form className="space-y-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5" onSubmit={(e) => {
       e.preventDefault();
-      jalankan(() => simpanJalur({ id: j?.id, nama: f.nama, aktif: f.aktif, kuota: f.kuota, buka: dariWib(f.buka), tutup: dariWib(f.tutup), syarat: f.syarat.split("\n") }),
-        () => { if (!j) setF((x) => ({ ...x, syarat: "", kuota: "", buka: "", tutup: "" })); });
+      jalankan(() => simpanJalur({ id: j?.id, nama: f.nama, aktif: f.aktif, kuota: f.kuota, buka: dariWib(f.buka), tutup: dariWib(f.tutup), syarat: berkas }),
+        () => onSimpan(`Jalur ${f.nama} tersimpan.`));
     }}>
       <fieldset disabled={!bisaUbah || pending} className="space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -50,16 +56,17 @@ function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; di
           <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} value={f.buka} onChange={(e) => set({ buka: e.target.value })} /></Kolom>
           <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} value={f.tutup} onChange={(e) => set({ tutup: e.target.value })} /></Kolom>
         </div>
+        {f.tutup.endsWith("T00:00") && <p className="text-sm text-amber-900">Jam 00.00 berarti tutup di awal tanggal itu. Supaya tanggal itu masih bisa mendaftar, isi 23.59.</p>}
         {syarat}
       </fieldset>
       <Galat>{galat}</Galat>
-      {tersimpan && <p className="text-sm font-semibold text-green-700">Tersimpan ✓</p>}
+      {bisaUbah && <BelumSimpan kotor={kotor && !pending} tombol="Simpan jalur" />}
       {bisaUbah && (
         <div className="flex gap-2">
-          <button className={tombol} disabled={pending}>{j ? "Simpan jalur" : "Tambah jalur"}</button>
+          <button className={tombol} disabled={pending}>{pending ? "Menyimpan…" : "Simpan jalur"}</button>
           {j && terisi === 0 && (
             <button type="button" className="btn btn-pil h-12 border-2 border-neutral-300 bg-white" disabled={pending}
-              onClick={() => confirm(`Hapus jalur ${j.nama}?`) && jalankan(() => hapusJalur(j.id))}>Hapus</button>
+              onClick={() => confirm(`Hapus jalur ${j.nama}?`) && jalankan(() => hapusJalur(j.id), () => onSimpan(`Jalur ${j.nama} dihapus.`))}>Hapus</button>
           )}
         </div>
       )}
@@ -69,14 +76,17 @@ function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; di
 
 export default function JalurForm({ jalur, bisaUbah }: { jalur: JalurAdmin[]; bisaUbah: boolean }) {
   const dipakai = jalur.map((j) => j.nama);
+  const [pesan, setPesan] = useState("");
   return (
     <div className="space-y-3">
       <div className="space-y-1 rounded-2xl bg-[var(--biru-muda)] p-3 text-sm text-[var(--biru-tua)]">
           <p><b>Di sinilah berkas diatur.</b> Setiap jalur punya daftar &ldquo;Syarat berkas&rdquo; yang wajib diunggah orang tua.</p>
           <p>Tidak memakai jalur? Pilih jalur <b>Reguler</b> supaya tetap bisa meminta berkas. Tanpa jalur, formulir hanya berisi isian teks.</p>
       </div>
-      {jalur.map((j) => <Baris key={`${j.id}-${j.nama}`} j={j} bisaUbah={bisaUbah} dipakai={dipakai} />)}
-      {bisaUbah && dipakai.length < NAMA.length && <Baris key={`baru-${dipakai.length}`} bisaUbah dipakai={dipakai} />}
+      {jalur.map((j) => <Baris key={JSON.stringify({ ...j, terisi: 0 })} j={j} bisaUbah={bisaUbah} dipakai={dipakai} onSimpan={setPesan} />)}
+      {pesan && <p role="status" className="rounded-2xl bg-green-50 p-3 text-sm font-semibold text-green-800">{pesan} {jalur.length > 0 && <>Jalur yang sudah ada: {dipakai.join(", ")}.</>}</p>}
+      {bisaUbah && dipakai.length < NAMA.length && <h3 className="pt-2 font-bold">{jalur.length ? "Tambah jalur lain (boleh dilewati)" : "Buat jalur pertama"}</h3>}
+      {bisaUbah && dipakai.length < NAMA.length && <Baris key={`baru-${dipakai.length}`} bisaUbah dipakai={dipakai} onSimpan={setPesan} />}
     </div>
   );
 }
