@@ -125,7 +125,7 @@ export default async function Beranda() {
                 {contoh && <Link href={`/${contoh}`} className="btn btn-lembut h-14 whitespace-nowrap lg:h-12">Lihat contoh web SPMB</Link>}
               </div>
               <ul className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-600 sm:justify-start">
-                <li className="flex items-center gap-1"><BadgeCheck className="size-4 text-[var(--mint)]" aria-hidden /> Coba dulu 14 hari (trial)</li>
+                <li className="flex items-center gap-1"><BadgeCheck className="size-4 text-[var(--mint)]" aria-hidden /> Coba dulu 10 hari (trial)</li>
                 <li className="flex items-center gap-1"><Smartphone className="size-4 text-[var(--mint)]" aria-hidden /> Cukup pakai HP</li>
               </ul>
             </div>

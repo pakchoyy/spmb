@@ -11,7 +11,7 @@ export default function Ajakan({ a, situs, namaSekolah }: { a: Ajakan; situs: st
   const tautan = `${situs}/daftar?ref=${a.kode}`;
   const berbayar = a.sekolah.filter((s) => s.berbayar).length;
   const total = berbayar * a.komisi, saldo = Math.max(0, total - a.dicairkan);
-  const ajak = `Assalamu'alaikum, Bapak/Ibu. Sekolah kami memakai SPMB Zone untuk pendaftaran siswa baru: orang tua daftar dan unggah berkas dari HP, sekolah memeriksa dengan mudah. Coba juga untuk sekolah Bapak/Ibu (masa coba 14 hari):\n${tautan}\n(kode ajakan: ${a.kode})`;
+  const ajak = `Assalamu'alaikum, Bapak/Ibu. Sekolah kami memakai SPMB Zone untuk pendaftaran siswa baru: orang tua daftar dan unggah berkas dari HP, sekolah memeriksa dengan mudah. Coba juga untuk sekolah Bapak/Ibu (masa coba 10 hari):\n${tautan}\n(kode ajakan: ${a.kode})`;
   const cair = `Halo, saya admin ${namaSekolah}. Saya ingin mencairkan komisi ajakan.\nKode: ${a.kode}\nSaldo: ${rupiah(saldo)}\nNomor rekening / e-wallet: `;
 
   return (

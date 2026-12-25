@@ -28,7 +28,7 @@ export default function Syarat() {
       </Pasal>
 
       <Pasal no={3} judul="Masa coba gratis">
-        <p>Setiap sekolah baru mendapat masa coba gratis 14 hari sejak akunnya aktif, dengan semua fitur terbuka. Tidak diperlukan data pembayaran. Setelah masa coba habis dan tidak ada langganan, berlaku Pasal 5.</p>
+        <p>Setiap sekolah baru mendapat masa coba gratis 10 hari sejak akunnya aktif, dengan semua fitur terbuka. Tidak diperlukan data pembayaran. Setelah masa coba habis dan tidak ada langganan, berlaku Pasal 5.</p>
       </Pasal>
 
       <Pasal no={4} judul="Langganan dan pembayaran">
@@ -38,7 +38,7 @@ export default function Syarat() {
           "Setelah pembayaran, kode aktivasi (SPMB-XXXXX) dikirim ke email admin. Kode berlaku sekali pakai dan dimasukkan di menu Langganan.",
           "Perpanjangan menambah 1 tahun dari tanggal berakhir, sehingga sisa masa aktif tidak hangus.",
           "Penyedia mencocokkan email pembeli di toko dengan akun sekolah. Jika tidak cocok atau pembayaran tidak sah, Penyedia dapat membatalkan langganan dan menonaktifkan sekolah.",
-          "Pengembalian dana: sekolah bisa mencoba gratis 14 hari sebelum membeli, jadi pembayaran yang kode aktivasinya sudah dipakai tidak dikembalikan.",
+          "Pengembalian dana: sekolah bisa mencoba gratis 10 hari sebelum membeli, jadi pembayaran yang kode aktivasinya sudah dipakai tidak dikembalikan.",
           "Dana dikembalikan penuh bila sekolah membayar dua kali, atau bila kode aktivasi tidak bisa dipakai karena kesalahan sistem dan tidak dapat Penyedia perbaiki. Ajukan paling lambat 7 hari setelah pembayaran lewat WhatsApp atau email, dengan bukti bayar.",
         ]} />
       </Pasal>

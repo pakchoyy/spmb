@@ -31,4 +31,4 @@ export function pesanFollowUp(nama: string, status: string): string {
 }
 
 /** Lama masa coba sekolah baru (hari). */
-export const HARI_TRIAL = 14;
+export const HARI_TRIAL = 10;
