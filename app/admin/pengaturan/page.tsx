@@ -19,8 +19,6 @@ import BukaHash from "./buka-hash";
 
 export const dynamic = "force-dynamic";
 
-const kini = () => Date.now();
-
 /** Satu bagian pengaturan berbentuk tanya-jawab: ketuk judul untuk membuka. Hanya satu yang terbuka (atribut name). */
 const Bagian = ({ id, judul, bantu, ikon: Ikon, warna, children }: {
   id: string; judul: string; bantu?: string; ikon: LucideIcon; warna: string; children: React.ReactNode;
@@ -57,12 +55,10 @@ export default async function Pengaturan() {
   const ringkas = (rk ?? { total: 0, arsip: 0 }) as { total: number; arsip: number };
   const bisaUbah = ["trial", "aktif"].includes((st as { status: string } | null)?.status ?? "");
 
-  // jalur terkunci (opsi A): periode sudah dibuka, atau sudah ada pendaftar
+  // jalur yang masih punya pendaftar tidak bisa dihapus; kuota dan tanggalnya tetap bisa diubah
   const jalurAdmin: JalurAdmin[] = await Promise.all((jalur ?? []).map(async (j) => {
-    const hitung = (arsip: boolean) => db.from("pendaftar").select("id", { count: "exact", head: true }).eq("jalur_id", j.id).eq("diarsip", arsip);
-    const [{ count: aktif }, { count: lama }] = await Promise.all([hitung(false), hitung(true)]);
-    const terkunci = (aktif ?? 0) > 0 || (!!j.buka && new Date(j.buka).getTime() <= kini() && (lama ?? 0) === 0);
-    return { id: j.id, nama: j.nama, aktif: j.aktif, kuota: j.kuota, buka: j.buka, tutup: j.tutup, syarat_berkas: j.syarat_berkas, terkunci };
+    const { count } = await db.from("pendaftar").select("id", { count: "exact", head: true }).eq("jalur_id", j.id).eq("diarsip", false);
+    return { id: j.id, nama: j.nama, aktif: j.aktif, kuota: j.kuota, buka: j.buka, tutup: j.tutup, syarat_berkas: j.syarat_berkas, terisi: count ?? 0 };
   }));
 
   const h = await headers();

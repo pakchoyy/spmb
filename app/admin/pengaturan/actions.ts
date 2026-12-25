@@ -8,7 +8,7 @@ type Hasil = { ok: true } | { ok: false; pesan: string };
 const gagal = (pesan: string): Hasil => ({ ok: false, pesan });
 
 const PESAN: Record<string, string> = {
-  jalur_terkunci: "Jalur ini sudah dibuka atau punya pendaftar. Kuota dan periode tidak bisa diubah, dan jalur tidak bisa dihapus.",
+  jalur_terkunci: "Jalur ini sudah punya pendaftar, jadi perubahan ini ditolak. Matikan centang Aktif kalau tidak dipakai lagi.",
   periode_tidak_valid: "Tanggal tutup harus setelah tanggal buka.",
   galeri_penuh: "Galeri sudah penuh. Hapus satu foto dulu.",
   "23505": "Data ini sudah ada.",

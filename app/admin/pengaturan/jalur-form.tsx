@@ -7,7 +7,7 @@ import { hapusJalur, simpanJalur } from "./actions";
 
 export type JalurAdmin = {
   id: string; nama: string; aktif: boolean; kuota: number | null; buka: string | null; tutup: string | null;
-  syarat_berkas: string[]; terkunci: boolean;
+  syarat_berkas: string[]; terisi: number;
 };
 const NAMA = ["Reguler", "Domisili", "Afirmasi", "Prestasi", "Mutasi"];
 
@@ -22,7 +22,7 @@ function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; di
     syarat: (j?.syarat_berkas ?? []).join("\n"),
   });
   const { pending, galat, tersimpan, jalankan } = useAksi();
-  const terkunci = j?.terkunci ?? false;
+  const terisi = j?.terisi ?? 0;
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
 
   const syarat = (
@@ -44,11 +44,11 @@ function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; di
           </select>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-5" checked={f.aktif} onChange={(e) => set({ aktif: e.target.checked })} />Aktif</label>
         </div>
-        {terkunci && <p className="rounded-2xl bg-[var(--kuning-muda)] p-2 text-sm text-amber-900">Sudah dibuka atau punya pendaftar: kuota dan periode terkunci. Nama dan syarat berkas masih bisa diubah.</p>}
-        <Kolom label="Kuota (kosongkan bila tanpa batas)"><input className={input} inputMode="numeric" disabled={terkunci} value={f.kuota} onChange={(e) => set({ kuota: e.target.value.replace(/\D/g, "") })} /></Kolom>
+        {terisi > 0 && <p className="text-sm text-neutral-600">Sudah ada {terisi} pendaftar.</p>}
+        <Kolom label="Kuota (kosongkan bila tanpa batas)"><input className={input} inputMode="numeric" value={f.kuota} onChange={(e) => set({ kuota: e.target.value.replace(/\D/g, "") })} /></Kolom>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.buka} onChange={(e) => set({ buka: e.target.value })} /></Kolom>
-          <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.tutup} onChange={(e) => set({ tutup: e.target.value })} /></Kolom>
+          <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} value={f.buka} onChange={(e) => set({ buka: e.target.value })} /></Kolom>
+          <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} value={f.tutup} onChange={(e) => set({ tutup: e.target.value })} /></Kolom>
         </div>
         {syarat}
       </fieldset>
@@ -57,7 +57,7 @@ function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; di
       {bisaUbah && (
         <div className="flex gap-2">
           <button className={tombol} disabled={pending}>{j ? "Simpan jalur" : "Tambah jalur"}</button>
-          {j && !terkunci && (
+          {j && terisi === 0 && (
             <button type="button" className="btn btn-pil h-12 border-2 border-neutral-300 bg-white" disabled={pending}
               onClick={() => confirm(`Hapus jalur ${j.nama}?`) && jalankan(() => hapusJalur(j.id))}>Hapus</button>
           )}

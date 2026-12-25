@@ -70,7 +70,6 @@ export default function ModeForm({ awal, grup: g0, berkas: b0, biodata: d0, regu
   const [kuota, setKuota] = useState(reguler?.kuota?.toString() ?? "");
   const [buka, setBuka] = useState(keWib(reguler?.buka ?? null));
   const [tutup, setTutup] = useState(keWib(reguler?.tutup ?? null));
-  const kunci = !!reguler?.terkunci;
   const { pending, galat, jalankan } = useAksi();
   return (
     <form className="space-y-3" onSubmit={(e) => {
@@ -95,11 +94,11 @@ export default function ModeForm({ awal, grup: g0, berkas: b0, biodata: d0, regu
           <Centang id="mode-berkas" judul="2. Berkas yang diunggah" bantu="Yang dicentang wajib diunggah di formulir." saran={BERKAS} nilai={berkas} ubah={setBerkas} contoh="Berkas lain" maks={15} />
           <div id="mode-kuota" className="scroll-mt-4 space-y-3 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
             <p className="font-bold">3. Kuota dan tanggal (boleh kosong)</p>
-            {kunci && <p className="text-sm text-neutral-600">Sudah dibuka atau punya pendaftar, jadi tidak bisa diubah.</p>}
-            <Kolom label="Kuota siswa"><input className={input} inputMode="numeric" placeholder="Tanpa batas" disabled={kunci} value={kuota} onChange={(e) => setKuota(e.target.value.replace(/\D/g, ""))} /></Kolom>
+            {!!reguler?.terisi && <p className="text-sm text-neutral-600">Sudah ada {reguler.terisi} pendaftar.</p>}
+            <Kolom label="Kuota siswa"><input className={input} inputMode="numeric" placeholder="Tanpa batas" value={kuota} onChange={(e) => setKuota(e.target.value.replace(/\D/g, ""))} /></Kolom>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} disabled={kunci} value={buka} onChange={(e) => setBuka(e.target.value)} /></Kolom>
-              <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} disabled={kunci} value={tutup} onChange={(e) => setTutup(e.target.value)} /></Kolom>
+              <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} value={buka} onChange={(e) => setBuka(e.target.value)} /></Kolom>
+              <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} value={tutup} onChange={(e) => setTutup(e.target.value)} /></Kolom>
             </div>
           </div>
         </>) : <p className="text-sm text-neutral-600">{awal ? "Setelah disimpan, bagian Jalur, kuota, dan berkas terbuka di bawah. Di sana tanggal dan kuota Domisili, Afirmasi, Prestasi diatur." : <>Tanggal, kuota, dan berkas tiap jalur diatur di <a className="tautan" href="#jalur">Jalur, kuota, dan berkas</a>.</>}</p>}
