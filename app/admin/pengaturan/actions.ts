@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { wajibAdmin } from "@/lib/sekolah-saya";
 import { supabaseService } from "@/lib/supabase/admin";
-import type { Jadwal, Prestasi } from "@/lib/berkas";
+import type { Jadwal, Kepsek, Prestasi } from "@/lib/berkas";
 
 type Hasil = { ok: true } | { ok: false; pesan: string };
 const gagal = (pesan: string): Hasil => ({ ok: false, pesan });
@@ -388,6 +388,32 @@ export async function simpanBannerAtur(a: { x: number; y: number; z: number }): 
   const { db, sekolah } = await wajibAdmin();
   const { error } = await db.from("sekolah").update({ banner_atur: nilai }).eq("id", sekolah.id);
   if (error) return gagal(pesanDb(error));
+  tampilkan(sekolah.slug);
+  return { ok: true };
+}
+
+/** Simpan nama, sambutan, dan (opsional) foto kepala sekolah. Tanpa foto baru, foto lama dipertahankan. */
+export async function simpanKepsek(form: FormData): Promise<Hasil> {
+  const { db, sekolah } = await wajibAdmin();
+  const nama = bersih(String(form.get("nama") ?? ""), 100), sambutan = bersih(String(form.get("sambutan") ?? ""), 600);
+  const hapusFoto = form.get("hapusFoto") === "1";
+  const { data: s, error: e0 } = await db.from("sekolah").select("kepsek").eq("id", sekolah.id).single();
+  if (e0) return gagal(/kepsek/.test(e0.message) ? "Fitur kepala sekolah belum aktif. Hubungi pengelola SPMB Zone." : pesanDb(e0));
+  const lama = (s?.kepsek ?? null) as Kepsek | null;
+
+  let foto = hapusFoto ? null : lama?.foto ?? null, baru: string | null = null;
+  const file = form.get("file");
+  if (file instanceof File && file.size > 0) {
+    if (!TIPE.includes(file.type)) return gagal("Gunakan gambar JPG, PNG, atau WebP.");
+    if (file.size > 2 * 1024 * 1024) return gagal("Ukuran gambar maksimal 2 MB.");
+    foto = baru = `${sekolah.id}/kepsek-${crypto.randomUUID().slice(0, 8)}.${file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"}`;
+    const { error } = await db.storage.from("sekolah-aset").upload(baru, file, { contentType: file.type });
+    if (error) return gagal("Gagal mengunggah foto. Coba lagi.");
+  }
+  const isi: Kepsek | null = nama || sambutan || foto ? { nama, sambutan, foto } : null;
+  const { error } = await db.from("sekolah").update({ kepsek: isi }).eq("id", sekolah.id);
+  if (error) { if (baru) await db.storage.from("sekolah-aset").remove([baru]); return gagal(pesanDb(error)); }
+  if (lama?.foto && lama.foto !== foto) await db.storage.from("sekolah-aset").remove([lama.foto]);
   tampilkan(sekolah.slug);
   return { ok: true };
 }

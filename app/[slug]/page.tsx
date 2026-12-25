@@ -102,6 +102,7 @@ export default async function HalamanSekolah({ params }: Params) {
     if (c) return { teks: hari(c - t) <= 3 ? `Ditutup ${hari(c - t)} hari lagi` : "Dibuka", gaya: hari(c - t) <= 3 ? "bg-[var(--oranye-muda)] text-[#a2401a]" : "bg-[var(--mint-muda)] text-[#0b6b52]" };
     return { teks: "Dibuka", gaya: "bg-[var(--mint-muda)] text-[#0b6b52]" };
   };
+  const kepsek = s.kepsek && (s.kepsek.nama || s.kepsek.sambutan || s.kepsek.foto) ? s.kepsek : null;
   const kartu = "rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5";
 
   return (
@@ -214,6 +215,18 @@ export default async function HalamanSekolah({ params }: Params) {
                 {prestasi.map((p, i) => <KartuPrestasi key={i} p={p} />)}
               </ul>
             )}
+          </section>
+        )}
+
+        {kepsek && (
+          <section className={kartu}>
+            <h2 className="text-center font-serif text-xl font-bold">Sambutan kepala sekolah</h2>
+            <div className="mt-4 flex flex-col items-center text-center">
+              {kepsek.foto && <Image src={urlAset(kepsek.foto)!} alt={kepsek.nama ? `Foto ${kepsek.nama}` : "Foto kepala sekolah"} width={240} height={240} sizes="128px" className="size-32 rounded-full object-cover" style={{ boxShadow: "0 0 0 4px var(--muda)" }} />}
+              {kepsek.nama && <p className="mt-3 font-bold">{kepsek.nama}</p>}
+              <p className="text-sm text-neutral-600">Kepala Sekolah</p>
+              {kepsek.sambutan && <p className="mt-3 whitespace-pre-line break-words rounded-2xl p-4 text-left leading-relaxed" style={{ background: "var(--muda)" }}>&ldquo;{kepsek.sambutan}&rdquo;</p>}
+            </div>
           </section>
         )}
 

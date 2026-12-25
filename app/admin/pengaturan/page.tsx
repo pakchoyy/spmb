@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import Link from "next/link";
-import { Archive, Building2, CalendarRange, ChevronDown, Eye, ImageIcon, ListPlus, QrCode, Megaphone, Route, ClipboardCheck, Trophy, UserCheck, type LucideIcon } from "lucide-react";
+import { Archive, Building2, CalendarRange, ChevronDown, Eye, ImageIcon, ListPlus, QrCode, Megaphone, Route, ClipboardCheck, Trophy, UserCheck, UserRound, type LucideIcon } from "lucide-react";
 import QRCode from "qrcode";
 import { wajibAdmin } from "@/lib/sekolah-saya";
 import ProfilForm, { type Profil } from "./profil-form";
@@ -14,7 +14,8 @@ import ModeForm from "./mode-form";
 import PengumumanForm from "./pengumuman-form";
 import JadwalForm from "./jadwal-form";
 import PrestasiForm from "./prestasi-form";
-import type { Jadwal, Prestasi } from "@/lib/berkas";
+import KepsekForm from "./kepsek-form";
+import type { Jadwal, Kepsek, Prestasi } from "@/lib/berkas";
 import BukaHash from "./buka-hash";
 
 export const dynamic = "force-dynamic";
@@ -84,6 +85,7 @@ export default async function Pengaturan() {
         <Bagian id="gambar" ikon={ImageIcon} warna="var(--kuning-muda)" judul="Logo, banner, dan galeri" bantu="Foto bisa dipilih beberapa sekaligus.">
           <GambarForm logo={s?.logo_path ?? null} banner={s?.banner_path ?? null} bannerAtur={(s?.banner_atur ?? { x: 50, y: 50, z: 100 }) as { x: number; y: number; z: number }} warna={s?.warna_aksen ?? "#2449d8"} galeri={galeri ?? []} bisaUbah={bisaUbah} />
         </Bagian>
+        <Bagian id="kepsek" ikon={UserRound} warna="var(--biru-muda)" judul="Kepala sekolah" bantu="Foto, nama, dan kata sambutan singkat."><KepsekForm awal={(s?.kepsek ?? null) as Kepsek | null} bisaUbah={bisaUbah} /></Bagian>
         <Bagian id="prestasi" ikon={Trophy} warna="var(--kuning-muda)" judul="Prestasi siswa" bantu="Kartu prestasi di halaman sekolah."><PrestasiForm daftar={(s?.prestasi ?? []) as Prestasi[]} gerak={!!s?.prestasi_gerak} bisaUbah={bisaUbah} /></Bagian>
         <h2 className="px-1 pt-3 text-xs font-bold uppercase tracking-wider text-neutral-500"><span className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-[var(--biru)] text-[11px] text-white">2</span>Pendaftaran</h2>
         <Bagian id="mode" ikon={UserCheck} warna="var(--mint-muda)" judul="Cara penerimaan" bantu={du.langsung ? "Sekarang: langsung diterima. Atur biodata, berkas, dan kuota di sini." : "Sekarang: seleksi dulu oleh admin."}><ModeForm key={JSON.stringify([s?.daftar_ulang, syaratAktif, biodata, reguler])} awal={!!du.langsung} grup={du.grup ?? ""} berkas={syaratAktif} biodata={biodata} reguler={jalurAdmin.find((j) => j.nama === "Reguler") ?? null} jalurLain={jalurAktif.filter((j) => j.nama !== "Reguler").map((j) => j.nama)} bisaUbah={bisaUbah} /></Bagian>
