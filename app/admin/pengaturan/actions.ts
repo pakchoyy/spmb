@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { wajibAdmin } from "@/lib/sekolah-saya";
+import { supabaseService } from "@/lib/supabase/admin";
 import type { Jadwal, Prestasi } from "@/lib/berkas";
 
 type Hasil = { ok: true } | { ok: false; pesan: string };
@@ -14,8 +15,12 @@ const PESAN: Record<string, string> = {
   "23505": "Data ini sudah ada.",
 };
 // RLS menolak tulis saat langganan tenggang atau nonaktif; pesan dibuat ramah.
-const pesanDb = (e: { message: string; code?: string }) =>
-  PESAN[e.message] ?? PESAN[e.code ?? ""] ?? (e.code === "42501" ? "Langganan Anda tidak aktif, data hanya bisa dibaca." : "Gagal menyimpan. Coba lagi.");
+// Kode 42501 juga dipakai untuk izin kolom yang kurang ("permission denied"); itu bukan soal langganan.
+const NONAKTIF = "Langganan Anda tidak aktif, data hanya bisa dibaca.";
+const pesanDb = (e: { message: string; code?: string }) => {
+  if (e.code === "42501" && !/row-level security/i.test(e.message)) console.error("izin database kurang:", e.message);
+  return PESAN[e.message] ?? PESAN[e.code ?? ""] ?? (e.code === "42501" && /row-level security/i.test(e.message) ? NONAKTIF : "Gagal menyimpan. Coba lagi, atau hubungi kami lewat WA.");
+};
 
 const tampilkan = (slug: string) => { revalidatePath(`/${slug}`); revalidatePath(`/${slug}/cek-status`); revalidatePath(`/${slug}/daftar`); revalidatePath("/admin/pengaturan"); };
 
@@ -37,21 +42,20 @@ export async function simpanProfil(f: {
   const format = f.format.filter((x) => ["pdf", "jpg", "png"].includes(x));
   if (!format.length) return gagal("Pilih minimal satu format berkas.");
 
-  const isi = {
+  const { data: tersimpan, error } = await db.from("sekolah").update({
     nama: bersih(f.nama, 150), alamat: bersih(f.alamat, 300) || null, warna_aksen: f.warna,
     kontak_wa: nomorWa(f.wa) || null, peta_url: bersih(f.peta, 500) || null, instagram: ig || null,
-    keunggulan, visi: bersih(f.visi, 500) || null, misi, format_berkas: format, tampil_kuota: f.tampilKuota, tampil_di_beranda: f.tampilDiBeranda, tampil_jumlah: f.tampilJumlah,
+    keunggulan, format_berkas: format, tampil_kuota: f.tampilKuota, tampil_di_beranda: f.tampilDiBeranda, tampil_jumlah: f.tampilJumlah,
     akreditasi: bersih(f.akreditasi, 40) || null,
-  };
-  let { error } = await db.from("sekolah").update(isi).eq("id", sekolah.id);
-  // kolom visi/misi belum ada (migrasi 0038 belum dijalankan): simpan sisanya saja
-  if (error && /visi|misi/.test(error.message)) {
-    const { visi: _v, misi: _m, ...tanpa } = isi;
-    ({ error } = await db.from("sekolah").update(tanpa).eq("id", sekolah.id));
-  }
+  }).eq("id", sekolah.id).select("id");
   if (error?.message.includes("keunggulan")) return gagal("Keunggulan terlalu banyak. Kurangi dulu, lalu simpan lagi.");
   if (error) return gagal(pesanDb(error));
+  // RLS tidak memberi galat saat langganan habis, hanya nol baris yang berubah
+  if (!tersimpan?.length) return gagal(NONAKTIF);
+  // Kolom visi/misi belum punya izin tulis untuk admin (0039). Hak admin sudah terbukti dari update di atas.
+  const { error: ev } = await supabaseService().from("sekolah").update({ visi: bersih(f.visi, 500) || null, misi }).eq("id", sekolah.id);
   tampilkan(sekolah.slug);
+  if (ev) { console.error("simpan visi/misi", ev.code, ev.message); if (f.visi.trim() || misi.length) return gagal("Profil tersimpan, tetapi visi dan misi belum bisa disimpan. Hubungi kami lewat WA."); }
   return { ok: true };
 }
 
