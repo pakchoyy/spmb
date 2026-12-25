@@ -74,7 +74,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
       <section className="print:break-inside-avoid">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="font-serif text-xl font-bold">Berkas</h2>
-          {!!berkas?.length && <UnduhZip id={p.id} nama={`berkas-${p.nomor}`} label="Unduh semua" className="btn btn-pil btn-lembut print:hidden" />}
+          {!!berkas?.length && <UnduhZip ids={[p.id]} nama={`berkas-${p.nomor}`} label="Unduh semua" className="btn btn-pil btn-lembut print:hidden" />}
         </div>
         <BerkasList id={p.id} bisaUbah={bisaUbah} syarat={[...(jalur?.syarat_berkas ?? []), ...(p.daftar_ulang_pada ? berkasDu : [])]} berkas={berkas ?? []} />
       </section>

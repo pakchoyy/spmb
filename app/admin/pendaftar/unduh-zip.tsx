@@ -23,16 +23,16 @@ async function ambil(url: string): Promise<Uint8Array<ArrayBuffer> | null> {
   return null;
 }
 
-/** Unduh berkas pendaftar sebagai ZIP, satu folder per anak. ZIP disusun di perangkat admin. */
-export default function UnduhZip({ kueri, id, nama, label, className }: { kueri?: string; id?: string; nama: string; label: string; className: string }) {
+/** Unduh berkas pendaftar sebagai ZIP, satu folder per anak, ditambah data lengkap dalam Excel. ZIP disusun di perangkat admin. */
+export default function UnduhZip({ kueri = "", ids, nama, label, className }: { kueri?: string; ids?: string[]; nama: string; label: string; className: string }) {
   const [proses, setProses] = useState("");
 
   async function unduh() {
     setProses("Menyiapkan…");
     try {
-      const r = await daftarBerkas(id ? { id } : { kueri: kueri ?? "" });
+      const r = await daftarBerkas(ids ? { ids } : { kueri });
       if (!r.ok) return tampilkanToast(r.pesan, true);
-      const isi: IsiZip[] = id ? r.isi : [{ nama: "Data pendaftar.xlsx", url: `/admin/pendaftar/unduh?${kueri ?? ""}` }, ...r.isi];
+      const isi: IsiZip[] = [{ nama: "Data pendaftar.xlsx", url: `/admin/pendaftar/unduh?${ids ? `ids=${ids.join(",")}` : kueri}` }, ...r.isi];
       const { Zip, ZipPassThrough } = await import("fflate");
       let potong: Uint8Array<ArrayBuffer>[] = [], ukuran = 0, bagian = 0, gagal = 0;
       const buat = () => new Zip((_e, d) => { potong.push(d as Uint8Array<ArrayBuffer>); });

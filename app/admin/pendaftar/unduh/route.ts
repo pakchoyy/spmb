@@ -13,7 +13,9 @@ export async function GET(req: NextRequest) {
   let q = db.from("pendaftar")
     .select("nomor,nama_anak,tanggal_lahir,isian,status,catatan,wa_ortu,dibuat_pada,jalur(nama),berkas(jenis)")
     .order("dibuat_pada", { ascending: true }).limit(BATAS);
-  q = q.eq("diarsip", f.arsip === "1"); // default hanya pendaftar aktif; ?arsip=1 untuk data arsip
+  const ids = (req.nextUrl.searchParams.get("ids") ?? "").split(",").filter((x) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 200);
+  if (ids.length) q = q.in("id", ids);
+  else q = q.eq("diarsip", f.arsip === "1"); // default hanya pendaftar aktif; ?arsip=1 untuk data arsip
   if (f.status) q = q.eq("status", f.status);
   if (f.jalur) q = q.eq("jalur_id", f.jalur);
   if (f.q) q = q.or(`nama_anak.ilike.%${f.q}%,nomor.ilike.%${f.q}%`);
