@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { Galat, Kolom, input, tombol } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
 import { TombolIkon } from "@/components/tombol-ikon";
+import { bukaNanti } from "@/lib/buka-bagian";
 import { simpanMode } from "./actions";
 import { dariWib, keWib, type JalurAdmin } from "./jalur-form";
 
@@ -74,7 +75,7 @@ export default function ModeForm({ awal, grup: g0, berkas: b0, biodata: d0, regu
   return (
     <form className="space-y-3" onSubmit={(e) => {
       e.preventDefault();
-      jalankan(() => simpanMode(langsung, grup, langsung ? { berkas, biodata, kuota, buka: dariWib(buka), tutup: dariWib(tutup) } : undefined));
+      jalankan(() => simpanMode(langsung, grup, langsung ? { berkas, biodata, kuota, buka: dariWib(buka), tutup: dariWib(tutup) } : undefined), () => { if (awal && !langsung) bukaNanti("jalur"); });
     }}>
       <fieldset disabled={!bisaUbah || pending} className="space-y-3">
         <div className="grid gap-2 sm:grid-cols-2">
@@ -96,12 +97,12 @@ export default function ModeForm({ awal, grup: g0, berkas: b0, biodata: d0, regu
             <p className="font-bold">3. Kuota dan tanggal (boleh kosong)</p>
             {kunci && <p className="text-sm text-neutral-600">Sudah dibuka atau punya pendaftar, jadi tidak bisa diubah.</p>}
             <Kolom label="Kuota siswa"><input className={input} inputMode="numeric" placeholder="Tanpa batas" disabled={kunci} value={kuota} onChange={(e) => setKuota(e.target.value.replace(/\D/g, ""))} /></Kolom>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} disabled={kunci} value={buka} onChange={(e) => setBuka(e.target.value)} /></Kolom>
               <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} disabled={kunci} value={tutup} onChange={(e) => setTutup(e.target.value)} /></Kolom>
             </div>
           </div>
-        </>) : <p className="text-sm text-neutral-600">Berkas diatur di <a className="tautan" href="#jalur">Jalur &amp; syarat berkas</a>. Form untuk anak yang diterima dibuka di bagian Daftar ulang.</p>}
+        </>) : <p className="text-sm text-neutral-600">{awal ? "Setelah disimpan, bagian Jalur, kuota, dan berkas terbuka di bawah. Di sana tanggal dan kuota Domisili, Afirmasi, Prestasi diatur." : <>Tanggal, kuota, dan berkas tiap jalur diatur di <a className="tautan" href="#jalur">Jalur, kuota, dan berkas</a>.</>}</p>}
         <div id="mode-grup" className="scroll-mt-4 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
           <Kolom label={`${langsung ? "4. " : ""}Link grup WhatsApp (boleh kosong)`} bantu={<span className="text-neutral-600">Tombol Gabung grup muncul hanya untuk anak yang sudah Diterima.</span>}>
             <input className={input} inputMode="url" value={grup} maxLength={200} placeholder="https://chat.whatsapp.com/…" onChange={(e) => setGrup(e.target.value)} />
@@ -110,7 +111,7 @@ export default function ModeForm({ awal, grup: g0, berkas: b0, biodata: d0, regu
         {langsung && !awal && <p className="text-sm text-neutral-600">Form daftar ulang ditutup dan jadwal pengumuman serentak dihapus.</p>}
       </fieldset>
       <Galat>{galat}</Galat>
-      {bisaUbah && <button className={tombol} disabled={pending}>{pending ? "Menyimpan…" : "Simpan"}</button>}
+      {bisaUbah && <button className={tombol} disabled={pending}>{pending ? "Menyimpan…" : awal && !langsung ? "Simpan, lanjut atur jalur" : "Simpan"}</button>}
     </form>
   );
 }

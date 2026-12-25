@@ -70,8 +70,7 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
   const kurang = syarat.filter((j) => !berkas[j]);
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
 
-  function valid(): string {
-    const nama = langkah[step];
+  function valid(nama: string): string {
     if (nama === "Data anak") {
       if (sekolah.jalur.length && !d.jalur) return "Pilih jalur pendaftaran.";
       if (d.namaAnak.trim().length < 2) return "Isi nama lengkap anak.";
@@ -85,7 +84,14 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
     }
     return "";
   }
-  const lanjut = () => { const e = valid(); setGalat(e); if (!e) { set({ step: step + 1 }); window.scrollTo(0, 0); } };
+  /** Pindah ke langkah tujuan. Mundur selalu boleh; maju berhenti di langkah pertama yang belum lengkap. */
+  function pindah(tujuan: number) {
+    let ke = tujuan, e = "";
+    for (let i = step; i < tujuan; i++) { e = valid(langkah[i]); if (e) { ke = i; break; } }
+    setGalat(e);
+    if (ke !== step) { set({ step: ke }); window.scrollTo(0, 0); }
+  }
+  const lanjut = () => pindah(step + 1);
 
   function kirim() {
     // halaman sempat ditutup: isian kembali dari draf, tetapi berkas harus dipilih lagi
@@ -156,13 +162,13 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
       <h1 className="font-serif text-xl font-bold">Formulir pendaftaran</h1>
       <ol className="mt-4 flex items-start" aria-label={`Langkah ${step + 1} dari ${langkah.length}`}>
         {langkah.map((l, i) => (
-          <li key={l} className="flex flex-1 flex-col items-center gap-1 text-center text-xs font-semibold">
+          <li key={l} className="flex-1"><button type="button" disabled={pending} onClick={() => pindah(i)} className="flex min-h-11 w-full flex-col items-center gap-1 text-center text-xs font-semibold">
             <span className={`grid size-8 place-items-center rounded-full text-sm font-bold ${i <= step ? "text-white" : "bg-neutral-200 text-neutral-500"}`}
               style={i <= step ? { background: "var(--aksen)" } : undefined} aria-current={i === step ? "step" : undefined}>
               {i < step ? <Check className="size-4" aria-hidden /> : i + 1}
             </span>
             <span className={i === step ? "" : "text-neutral-500"}>{l}</span>
-          </li>
+          </button></li>
         ))}
       </ol>
 

@@ -46,7 +46,7 @@ function Baris({ j, bisaUbah, dipakai }: { j?: JalurAdmin; bisaUbah: boolean; di
         </div>
         {terkunci && <p className="rounded-2xl bg-[var(--kuning-muda)] p-2 text-sm text-amber-900">Sudah dibuka atau punya pendaftar: kuota dan periode terkunci. Nama dan syarat berkas masih bisa diubah.</p>}
         <Kolom label="Kuota (kosongkan bila tanpa batas)"><input className={input} inputMode="numeric" disabled={terkunci} value={f.kuota} onChange={(e) => set({ kuota: e.target.value.replace(/\D/g, "") })} /></Kolom>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Kolom label="Buka (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.buka} onChange={(e) => set({ buka: e.target.value })} /></Kolom>
           <Kolom label="Tutup (WIB)"><input type="datetime-local" className={input} disabled={terkunci} value={f.tutup} onChange={(e) => set({ tutup: e.target.value })} /></Kolom>
         </div>

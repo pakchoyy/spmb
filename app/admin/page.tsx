@@ -178,10 +178,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
           <button className="btn btn-utama col-span-2">Cari</button>
         </form>
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="space-y-2 sm:flex sm:items-center sm:justify-between sm:gap-2 sm:space-y-0">
           <p className="text-sm text-neutral-600">{total} pendaftar{adaFilter && " (terfilter)"}{adaFilter && <> · <Link className="tautan print:hidden" href="/admin">hapus filter</Link></>}</p>
-          <div className="flex gap-2 print:hidden">
-            {!lihatArsip && total > 0 && !pilih && <Link className="btn btn-pil btn-lembut" href={dgn(tautan({}, hal), "pilih=1")}><ListChecks className="size-4" aria-hidden />Pilih banyak</Link>}
+          <div className="flex gap-2 print:hidden [&>*]:min-w-0 [&>*]:flex-1 [&>*]:px-2 sm:[&>*]:flex-none sm:[&>*]:px-4">
+            {!lihatArsip && total > 0 && !pilih && <Link className="btn btn-pil btn-lembut" href={dgn(tautan({}, hal), "pilih=1")}><ListChecks className="size-4" aria-hidden />Pilih</Link>}
             <Cetak />
             <a className="btn btn-pil btn-lembut" href={`/admin/pendaftar/unduh?${kueri(f)}`}><Download className="size-4" aria-hidden />Excel</a>
           </div>

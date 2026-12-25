@@ -21,7 +21,7 @@ function Editor({ fd, bisaUbah, onSelesai }: { fd?: FieldAdmin; bisaUbah: boolea
     }}>
       <fieldset disabled={!bisaUbah || pending} className="space-y-3">
         <Kolom label="Nama isian"><input className={input} value={f.label} maxLength={80} placeholder="Contoh: Nama orang tua" onChange={(e) => set({ label: e.target.value })} /></Kolom>
-        <Kolom label="Jenis" bantu={<span className="text-neutral-600">Untuk foto/berkas (KK, akta, rapor), jangan buat di sini: atur di bagian <a href="#jalur" className="tautan">Jalur &amp; syarat berkas</a>.</span>}>
+        <Kolom label="Jenis" bantu={<span className="text-neutral-600">Untuk foto/berkas (KK, akta, rapor), jangan buat di sini: atur di bagian <a href="#jalur" className="tautan">Jalur, kuota, dan berkas</a>.</span>}>
           <select className={input} value={f.tipe} onChange={(e) => set({ tipe: e.target.value })}>
             {Object.entries(TIPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
