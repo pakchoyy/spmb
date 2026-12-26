@@ -1,5 +1,7 @@
 -- Foto, nama, dan sambutan singkat kepala sekolah: {nama, sambutan, foto}.
 alter table sekolah add column if not exists kepsek jsonb;
+-- Izin tulis sekolah diberikan per kolom; tanpa ini admin ditolak (42501).
+grant update (kepsek) on sekolah to authenticated;
 
 create or replace function sekolah_publik(p_slug text) returns jsonb
 language sql stable security definer set search_path = public as $$

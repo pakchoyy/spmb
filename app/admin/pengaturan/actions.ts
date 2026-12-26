@@ -397,6 +397,10 @@ export async function simpanKepsek(form: FormData): Promise<Hasil> {
   const { db, sekolah } = await wajibAdmin();
   const nama = bersih(String(form.get("nama") ?? ""), 100), sambutan = bersih(String(form.get("sambutan") ?? ""), 600);
   const hapusFoto = form.get("hapusFoto") === "1";
+  // Izin tulis per kolom bisa belum diberikan untuk kepsek (0040): hak dicek di sini, lalu disimpan lewat server.
+  const { data: boleh, error: eb } = await db.rpc("bisa_tulis", { p_sekolah: sekolah.id });
+  if (eb) return gagal(pesanDb(eb));
+  if (!boleh) return gagal(NONAKTIF);
   const { data: s, error: e0 } = await db.from("sekolah").select("kepsek").eq("id", sekolah.id).single();
   if (e0) return gagal(/kepsek/.test(e0.message) ? "Fitur kepala sekolah belum aktif. Hubungi pengelola SPMB Zone." : pesanDb(e0));
   const lama = (s?.kepsek ?? null) as Kepsek | null;
@@ -411,7 +415,7 @@ export async function simpanKepsek(form: FormData): Promise<Hasil> {
     if (error) return gagal("Gagal mengunggah foto. Coba lagi.");
   }
   const isi: Kepsek | null = nama || sambutan || foto ? { nama, sambutan, foto } : null;
-  const { error } = await db.from("sekolah").update({ kepsek: isi }).eq("id", sekolah.id);
+  const { error } = await supabaseService().from("sekolah").update({ kepsek: isi }).eq("id", sekolah.id);
   if (error) { if (baru) await db.storage.from("sekolah-aset").remove([baru]); return gagal(pesanDb(error)); }
   if (lama?.foto && lama.foto !== foto) await db.storage.from("sekolah-aset").remove([lama.foto]);
   tampilkan(sekolah.slug);
