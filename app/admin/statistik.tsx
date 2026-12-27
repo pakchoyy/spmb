@@ -1,26 +1,32 @@
 import { BarChart3 } from "lucide-react";
 
-type Baris = { dibuat_pada: string; status: string; jalur_id: string | null };
+/** Jumlah pendaftar aktif per tanggal WIB (YYYY-MM-DD) dan per id jalur; bentuk hasil RPC statistik_saya. */
+export type DataStatistik = { hari: Record<string, number>; jalur: Record<string, number> };
 type Jalur = { id: string; nama: string; kuota: number | null };
 
 const HARI = 14;
-const tglWib = (iso: string) => new Date(new Date(iso).getTime() + 7 * 3600000).toISOString().slice(0, 10);
+const tglWib = (ms: number) => new Date(ms + 7 * 3600000).toISOString().slice(0, 10);
+
+/** Cadangan selama migrasi 0041 belum dijalankan di Supabase. Hapus setelah itu. */
+export function hitungStatistik(baris: { dibuat_pada: string; jalur_id: string | null }[]): DataStatistik {
+  const d: DataStatistik = { hari: {}, jalur: {} };
+  for (const b of baris) {
+    const h = tglWib(Date.parse(b.dibuat_pada));
+    d.hari[h] = (d.hari[h] ?? 0) + 1;
+    if (b.jalur_id) d.jalur[b.jalur_id] = (d.jalur[b.jalur_id] ?? 0) + 1;
+  }
+  return d;
+}
 
 /** Statistik sederhana pendaftar aktif: per hari (14 hari), per jalur, tanpa pustaka grafik. */
-export default function Statistik({ baris, jalur, kini }: { baris: Baris[]; jalur: Jalur[]; kini: number }) {
-  if (baris.length === 0) return null;
-  const hari = Array.from({ length: HARI }, (_, i) => tglWib(new Date(kini - (HARI - 1 - i) * 86400000).toISOString()));
-  const perHari = new Map(hari.map((h) => [h, 0]));
-  const perJalur = new Map<string, number>();
-  for (const b of baris) {
-    const h = tglWib(b.dibuat_pada);
-    if (perHari.has(h)) perHari.set(h, perHari.get(h)! + 1);
-    if (b.jalur_id) perJalur.set(b.jalur_id, (perJalur.get(b.jalur_id) ?? 0) + 1);
-  }
-  const maks = Math.max(1, ...perHari.values());
-  const total14 = [...perHari.values()].reduce((a, b) => a + b, 0);
-  const maksJalur = Math.max(1, ...jalur.map((j) => Math.max(j.kuota ?? 0, perJalur.get(j.id) ?? 0)));
-  const label = (h: string) => Number(h.slice(8));
+export default function Statistik({ data, jalur, kini }: { data: DataStatistik; jalur: Jalur[]; kini: number }) {
+  const hari = Array.from({ length: HARI }, (_, i) => {
+    const tgl = tglWib(kini - (HARI - 1 - i) * 86400000);
+    return { tgl, n: data.hari[tgl] ?? 0 };
+  });
+  const maks = Math.max(1, ...hari.map((h) => h.n));
+  const total14 = hari.reduce((a, h) => a + h.n, 0);
+  const maksJalur = Math.max(1, ...jalur.map((j) => Math.max(j.kuota ?? 0, data.jalur[j.id] ?? 0)));
 
   return (
     <details className="group rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 print:hidden">
@@ -31,25 +37,22 @@ export default function Statistik({ baris, jalur, kini }: { baris: Baris[]; jalu
 
       <h3 className="mt-4 text-sm font-semibold text-neutral-600">Pendaftar per hari</h3>
       <div className="mt-2 flex h-32 items-end gap-1" role="img" aria-label={`Grafik pendaftar ${HARI} hari terakhir, total ${total14}`}>
-        {hari.map((h) => {
-          const n = perHari.get(h)!;
-          return (
-            <div key={h} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+        {hari.map(({ tgl, n }) => (
+            <div key={tgl} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               {n > 0 && <span className="text-[10px] font-bold text-neutral-700">{n}</span>}
               <div className="w-full rounded-t-md bg-[var(--biru)]" style={{ height: `${(n / maks) * 85}%`, minHeight: n ? 4 : 2, opacity: n ? 1 : 0.15 }} />
             </div>
-          );
-        })}
+        ))}
       </div>
       <div className="mt-1 flex gap-1 text-center text-[10px] text-neutral-500">
-        {hari.map((h, i) => <span key={h} className="flex-1">{i % 2 === HARI % 2 ? "" : label(h)}</span>)}
+        {hari.map(({ tgl }, i) => <span key={tgl} className="flex-1">{i % 2 === HARI % 2 ? "" : Number(tgl.slice(8))}</span>)}
       </div>
 
       {jalur.length > 0 && (<>
         <h3 className="mt-5 text-sm font-semibold text-neutral-600">Per jalur</h3>
         <ul className="mt-2 space-y-2">
           {jalur.map((j) => {
-            const n = perJalur.get(j.id) ?? 0;
+            const n = data.jalur[j.id] ?? 0;
             return (
               <li key={j.id} className="text-sm">
                 <div className="flex justify-between"><span className="font-semibold">{j.nama}</span><span>{n}{j.kuota != null && ` / ${j.kuota}`}</span></div>
