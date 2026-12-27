@@ -16,6 +16,7 @@ import JadwalForm from "./jadwal-form";
 import PrestasiForm from "./prestasi-form";
 import KepsekForm from "./kepsek-form";
 import type { Jadwal, Kepsek, Prestasi } from "@/lib/berkas";
+import type { DataStatistik } from "../statistik";
 import BukaHash from "./buka-hash";
 
 export const dynamic = "force-dynamic";
@@ -39,13 +40,14 @@ const Bagian = ({ id, judul, bantu, ikon: Ikon, warna, children }: {
 
 export default async function Pengaturan() {
   const { db, sekolah } = await wajibAdmin();
-  const [{ data: s }, { data: jalur }, { data: fields }, { data: galeri }, { data: st }, { data: rk }] = await Promise.all([
+  const [{ data: s }, { data: jalur }, { data: fields }, { data: galeri }, { data: st }, { data: rk }, { data: stat }] = await Promise.all([
     db.from("sekolah").select("*").eq("id", sekolah.id).single(),
     db.from("jalur").select("*").order("nama"),
     db.from("form_field").select("id,label,tipe,opsi,wajib").order("urutan").order("id"),
     db.from("galeri").select("id,path").order("urutan"),
     statusSaya(),
     db.rpc("ringkasan_saya"),
+    db.rpc("statistik_saya"),
   ]);
   const jalurAktif = (jalur ?? []).filter((j) => j.aktif);
   const reguler = (jalur ?? []).find((j) => j.nama === "Reguler");
@@ -57,10 +59,10 @@ export default async function Pengaturan() {
   const bisaUbah = ["trial", "aktif"].includes((st as { status: string } | null)?.status ?? "");
 
   // jalur yang masih punya pendaftar tidak bisa dihapus; kuota dan tanggalnya tetap bisa diubah
-  const jalurAdmin: JalurAdmin[] = await Promise.all((jalur ?? []).map(async (j) => {
-    const { count } = await db.from("pendaftar").select("id", { count: "exact", head: true }).eq("jalur_id", j.id).eq("diarsip", false);
-    return { id: j.id, nama: j.nama, aktif: j.aktif, kuota: j.kuota, buka: j.buka, tutup: j.tutup, syarat_berkas: j.syarat_berkas, terisi: count ?? 0 };
-  }));
+  const terisi = (stat as DataStatistik | null)?.jalur ?? {};
+  const jalurAdmin: JalurAdmin[] = (jalur ?? []).map((j) => (
+    { id: j.id, nama: j.nama, aktif: j.aktif, kuota: j.kuota, buka: j.buka, tutup: j.tutup, syarat_berkas: j.syarat_berkas, terisi: terisi[j.id] ?? 0 }
+  ));
 
   const h = await headers();
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;

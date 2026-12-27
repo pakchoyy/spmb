@@ -2,8 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Search } from "lucide-react";
 import { supabaseService } from "@/lib/supabase/admin";
-import { supabaseAnon } from "@/lib/supabase/anon";
-import type { SekolahPublik } from "@/lib/berkas";
+import { ambilSekolah } from "@/lib/sekolah-publik";
 import { GabungGrup } from "@/components/gabung-grup";
 import { cekStatus } from "../cek-status/actions";
 import AksiBukti from "./cetak";
@@ -17,10 +16,9 @@ export default async function Sukses({ params, searchParams }: {
 }) {
   const { slug } = await params;
   const { nomor } = await searchParams;
-  const { data } = await supabaseAnon().rpc("sekolah_publik", { p_slug: slug });
+  const s = await ambilSekolah(slug);
   const { data: m } = await supabaseService().from("sekolah").select("daftar_ulang").eq("slug", slug).maybeSingle();
   const langsung = !!(m?.daftar_ulang as { langsung?: boolean } | null)?.langsung;
-  const s = data as SekolahPublik | null;
   if (!s || !nomor || !/^[0-9A-Z-]{4,20}$/.test(nomor)) notFound();
   const cek = langsung ? await cekStatus(slug, nomor) : null;
   const st = cek?.ok ? cek.data : null;

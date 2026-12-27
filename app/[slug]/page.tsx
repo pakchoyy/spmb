@@ -10,6 +10,7 @@ import { WaMelayang } from "@/components/wa-melayang";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { supabaseAnon } from "@/lib/supabase/anon";
+import { ambilSekolah } from "@/lib/sekolah-publik";
 import { urlAset, type Prestasi, type SekolahPublik } from "@/lib/berkas";
 
 export const revalidate = 600; // cache 10 menit; dihapus saat admin mengubah profil
@@ -18,10 +19,9 @@ export const generateStaticParams = () => []; // aktifkan ISR: halaman dibuat sa
 type Params = { params: Promise<{ slug: string }> };
 
 const ambil = cache(async (slug: string) => {
-  const db = supabaseAnon();
-  const { data } = await db.rpc("sekolah_publik", { p_slug: slug });
-  if (data) return { sekolah: data as SekolahPublik, baru: null };
-  const { data: baru } = await db.rpc("slug_pengalihan", { p_slug: slug });
+  const sekolah = await ambilSekolah(slug);
+  if (sekolah) return { sekolah, baru: null };
+  const { data: baru } = await supabaseAnon().rpc("slug_pengalihan", { p_slug: slug });
   return { sekolah: null, baru: (baru as string | null) ?? null };
 });
 
@@ -116,6 +116,7 @@ export default async function HalamanSekolah({ params }: Params) {
         <div className="relative mx-auto max-w-2xl lg:max-w-6xl lg:py-2">
           {/* layar lebar: tombol kecil di pojok, identitas sekolah sebaris agar bagian atas tidak makan tempat */}
           <div className="flex justify-end gap-2 lg:absolute lg:right-0 lg:top-0 lg:z-10">
+            <PasangApp ikon={`/api/ikon/192?s=${s.slug}`} nama={s.nama} />
             <TeksBesar />
             <Bagikan judul={`SPMB ${s.nama}`} teks={`Pendaftaran siswa baru ${s.nama} sudah bisa lewat HP:`} className="btn btn-pil bg-white/15 text-white" />
           </div>
@@ -336,8 +337,6 @@ export default async function HalamanSekolah({ params }: Params) {
             </a>
           )}
         </section>
-
-        <PasangApp ikon={`/api/ikon/192?s=${s.slug}`} nama={s.nama} judul="Simpan halaman sekolah di HP" teks="Buka lagi dengan sekali ketuk untuk cek status dan info terbaru." kunci={`pasang-${s.slug}`} />
         </div>
       </main>
 

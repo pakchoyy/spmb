@@ -173,16 +173,17 @@ export async function hapusField(id: string): Promise<Hasil> {
   return { ok: true };
 }
 
-/** Tukar urutan dengan tetangganya; urutan dinormalkan 1..n supaya selalu unik. */
+/** Tukar urutan dengan tetangganya; urutan dinormalkan 1..n supaya selalu unik. Hanya baris yang berubah yang ditulis. */
 export async function geserField(id: string, arah: -1 | 1): Promise<Hasil> {
   const { db, sekolah } = await wajibAdmin();
-  const { data } = await db.from("form_field").select("id").order("urutan").order("id");
-  const ids = (data ?? []).map((r) => r.id as string);
-  const i = ids.indexOf(id), j = i + arah;
-  if (i < 0 || j < 0 || j >= ids.length) return { ok: true };
-  [ids[i], ids[j]] = [ids[j], ids[i]];
-  for (const [n, fid] of ids.entries()) {
-    const { error } = await db.from("form_field").update({ urutan: n + 1 }).eq("id", fid);
+  const { data } = await db.from("form_field").select("id,urutan").order("urutan").order("id");
+  const isian = data ?? [];
+  const i = isian.findIndex((f) => f.id === id), j = i + arah;
+  if (i < 0 || j < 0 || j >= isian.length) return { ok: true };
+  [isian[i], isian[j]] = [isian[j], isian[i]];
+  for (const [n, f] of isian.entries()) {
+    if (f.urutan === n + 1) continue;
+    const { error } = await db.from("form_field").update({ urutan: n + 1 }).eq("id", f.id);
     if (error) return gagal(pesanDb(error));
   }
   tampilkan(sekolah.slug);

@@ -91,13 +91,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
     <main className={`mx-auto w-full max-w-2xl lg:max-w-3xl lg:pt-8 space-y-4 px-4 pt-4 ${bisaPilih ? "pb-28" : "pb-6"}`}>
       <header className="relative overflow-hidden rounded-3xl bg-[var(--biru)] p-5 text-white print:hidden">
         <div aria-hidden className="absolute -right-8 -top-8 size-32 rounded-full bg-white/10" />
-        <div className="relative flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-sm text-white/80">Admin sekolah</p>
-            <h1 className="truncate font-serif text-2xl font-bold">{sekolah.nama}</h1>
-          </div>
+        <div className="relative flex items-center gap-2">
+          <p className="mr-auto text-sm text-white/80">Admin sekolah</p>
+          <PasangApp ikon="/api/ikon/192?v=3" nama="Admin SPMB" />
           <form action="/keluar" method="post"><button className="btn btn-pil bg-white/15 text-white"><LogOut className="size-4" aria-hidden />Keluar</button></form>
         </div>
+        <h1 className="relative mt-1 truncate font-serif text-2xl font-bold">{sekolah.nama}</h1>
         <div className="relative mt-4 flex flex-wrap items-center gap-2">
           <Link href="/admin/langganan" className="btn btn-pil bg-white text-[var(--biru)]">
             {langganan ? LABEL[langganan.status] : "-"}{langganan && (langganan.status === "trial" || langganan.status === "aktif") && ` · sisa ${sisa} hari`}
@@ -244,7 +243,6 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       {bisaPilih && <PilihMassal sekolah={sekolah.slug} bisaUbah={bisaUbah} />}
 
       {r.total > 0 && statistik && <Statistik data={statistik as DataStatistik} jalur={(daftarJalur ?? []) as { id: string; nama: string; kuota: number | null }[]} kini={kini()} />}
-      <PasangApp ikon="/api/ikon/192?v=3" nama="Admin SPMB" judul="Pasang aplikasi admin" teks="Buka dasbor langsung dari layar utama HP." kunci="pasang-admin" />
       {mintaTestimoni && <TestimoniForm awal={testimoniSaya ?? null} />}
       <Link href="/admin/masukan" className="flex items-center gap-3 rounded-3xl bg-[var(--ungu-muda)] p-4 print:hidden">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white"><Lightbulb className="size-6 text-[var(--ungu)]" aria-hidden /></span>

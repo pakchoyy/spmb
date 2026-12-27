@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { supabaseAnon } from "@/lib/supabase/anon";
-import type { SekolahPublik } from "@/lib/berkas";
+import { ambilSekolah } from "@/lib/sekolah-publik";
 import FormDaftar from "./form";
 
 export const metadata = { title: "Daftar", robots: { index: false } };
@@ -12,8 +11,7 @@ export const generateStaticParams = () => [];
 
 export default async function Daftar({ params }: PageProps<"/[slug]/daftar">) {
   const { slug } = await params;
-  const { data } = await supabaseAnon().rpc("sekolah_publik", { p_slug: slug });
-  const sekolah = data as SekolahPublik | null;
+  const sekolah = await ambilSekolah(slug);
   if (!sekolah) notFound();
 
   if (sekolah.status !== "trial" && sekolah.status !== "aktif") {

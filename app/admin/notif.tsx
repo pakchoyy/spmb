@@ -11,21 +11,29 @@ const keBytes = (b64: string) => {
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 };
 
-/** Kartu "Nyalakan notifikasi pendaftar baru" di beranda admin. */
+const TEKS = {
+  memuat: "Dapat kabar di HP setiap ada pendaftar.",
+  mati: "Dapat kabar di HP setiap ada pendaftar.",
+  nyala: "Menyala di HP ini.",
+  diblokir: "Diblokir. Izinkan notifikasi di pengaturan browser.",
+  "tidak-didukung": "Belum bisa di browser ini. Di iPhone, pasang aplikasinya dulu.",
+};
+
+/** Kartu "Nyalakan notifikasi pendaftar baru" di beranda admin. Tempatnya sudah ada sejak awal supaya isi di bawahnya tidak bergeser. */
 export default function Notif() {
   const [keadaan, setKeadaan] = useState<"memuat" | "tidak-didukung" | "mati" | "nyala" | "diblokir">("memuat");
   const [proses, setProses] = useState(false);
 
   useEffect(() => {
     (async () => {
-      if (!KUNCI || !("serviceWorker" in navigator) || !("PushManager" in window)) return setKeadaan("tidak-didukung");
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return setKeadaan("tidak-didukung");
       if (Notification.permission === "denied") return setKeadaan("diblokir");
       const reg = await navigator.serviceWorker.getRegistration();
       setKeadaan((await reg?.pushManager.getSubscription()) ? "nyala" : "mati");
     })().catch(() => setKeadaan("tidak-didukung"));
   }, []);
 
-  if (keadaan === "memuat" || keadaan === "tidak-didukung") return null;
+  if (!KUNCI) return null;
 
   async function nyalakan() {
     setProses(true);
@@ -53,9 +61,9 @@ export default function Notif() {
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-bold">Notifikasi pendaftar baru</p>
-        <p className="text-sm text-neutral-600">{keadaan === "nyala" ? "Menyala di HP ini." : keadaan === "diblokir" ? "Diblokir. Izinkan notifikasi di pengaturan browser." : "Dapat kabar di HP setiap ada pendaftar."}</p>
+        <p className="min-h-10 text-sm text-neutral-600">{TEKS[keadaan]}</p>
       </div>
-      {keadaan === "mati" && <button className="btn btn-utama btn-pil shrink-0" disabled={proses} onClick={nyalakan}>Nyalakan</button>}
+      {(keadaan === "mati" || keadaan === "memuat") && <button className={`btn btn-utama btn-pil shrink-0 ${keadaan === "memuat" ? "invisible" : ""}`} disabled={proses} onClick={nyalakan}>Nyalakan</button>}
       {keadaan === "nyala" && <button className="btn btn-pil btn-lembut shrink-0" disabled={proses} onClick={matikan}>Matikan</button>}
     </div>
   );
