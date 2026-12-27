@@ -6,7 +6,7 @@ import { Download, Share } from "lucide-react";
 type PromptPasang = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 /**
- * Tombol kecil "Pasang" di pojok kanan atas. Android/Chrome: memakai prompt bawaan browser.
+ * Tombol kecil "Install APK" ("Install" di iPhone) di pojok kanan atas. Android/Chrome: memakai prompt bawaan browser.
  * iPhone/iPad: membuka petunjuk Bagikan → Tambahkan ke Layar Utama.
  * Tersembunyi bila sudah terpasang atau browser tidak mendukung.
  */
@@ -37,8 +37,8 @@ export default function PasangApp({ nama, ikon }: { nama: string; ikon: string }
 
   return (
     <>
-      <button type="button" onClick={pasang} aria-label={`Pasang aplikasi ${nama} di HP`} className="btn btn-pil btn-kuning print:hidden">
-        <Download className="size-4" aria-hidden />Pasang
+      <button type="button" onClick={pasang} title={`Install ${nama} di HP`} className="btn btn-pil btn-kuning whitespace-nowrap print:hidden">
+        <Download className="size-4" aria-hidden />{ios ? "Install" : "Install APK"}
       </button>
       {ios && (
         <dialog ref={petunjuk} aria-labelledby="pasang-judul" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
