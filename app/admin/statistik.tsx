@@ -7,17 +7,6 @@ type Jalur = { id: string; nama: string; kuota: number | null };
 const HARI = 14;
 const tglWib = (ms: number) => new Date(ms + 7 * 3600000).toISOString().slice(0, 10);
 
-/** Cadangan selama migrasi 0041 belum dijalankan di Supabase. Hapus setelah itu. */
-export function hitungStatistik(baris: { dibuat_pada: string; jalur_id: string | null }[]): DataStatistik {
-  const d: DataStatistik = { hari: {}, jalur: {} };
-  for (const b of baris) {
-    const h = tglWib(Date.parse(b.dibuat_pada));
-    d.hari[h] = (d.hari[h] ?? 0) + 1;
-    if (b.jalur_id) d.jalur[b.jalur_id] = (d.jalur[b.jalur_id] ?? 0) + 1;
-  }
-  return d;
-}
-
 /** Statistik sederhana pendaftar aktif: per hari (14 hari), per jalur, tanpa pustaka grafik. */
 export default function Statistik({ data, jalur, kini }: { data: DataStatistik; jalur: Jalur[]; kini: number }) {
   const hari = Array.from({ length: HARI }, (_, i) => {

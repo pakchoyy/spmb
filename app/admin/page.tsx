@@ -9,7 +9,7 @@ import PilihMassal, { PilihSemua } from "./pilih-massal";
 import UnduhZip from "./pendaftar/unduh-zip";
 import Terima from "./pendaftar/terima";
 import HapusIkon from "./pendaftar/hapus-ikon";
-import Statistik, { hitungStatistik, type DataStatistik } from "./statistik";
+import Statistik, { type DataStatistik } from "./statistik";
 import Cetak from "./pendaftar/[id]/cetak";
 import { Lightbulb, BadgeCheck, CheckCircle2, ChevronRight, Circle, Clock, Hourglass, LogOut, ListChecks, Pencil, Plus, Search, Users, Download, XCircle } from "lucide-react";
 import Bagikan from "@/components/bagikan";
@@ -38,17 +38,13 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   if (f.jalur) q = q.eq("jalur_id", f.jalur);
   if (f.q) q = q.or(`nama_anak.ilike.%${f.q}%,nomor.ilike.%${f.q}%`);
 
-  const [{ data: st }, { data: rk }, { data: gandaIds }, { data: daftarJalur }, { data: baris, count }, { data: profil }, { data: testimoniSaya }, { data: statistik, error: tanpaStatistik }] = await Promise.all([
+  const [{ data: st }, { data: rk }, { data: gandaIds }, { data: daftarJalur }, { data: baris, count }, { data: profil }, { data: testimoniSaya }, { data: statistik }] = await Promise.all([
     statusSaya(), db.rpc("ringkasan_saya"), db.rpc("ganda_saya"),
     db.from("jalur").select("id,nama,kuota").order("nama"), q,
     db.from("sekolah").select("alamat,kontak_wa,logo_path,slug_dikunci,dibuat_pada,umumkan_pada").eq("id", sekolah.id).single(),
     db.from("testimoni").select("nama,jabatan,rating,isi").maybeSingle(),
     db.rpc("statistik_saya"),
   ]);
-  // cadangan selama migrasi 0041 belum dijalankan di Supabase; hapus setelah itu
-  const stat = tanpaStatistik
-    ? hitungStatistik((await db.from("pendaftar").select("dibuat_pada,jalur_id").eq("diarsip", false).limit(5000)).data ?? [])
-    : statistik as DataStatistik;
   const langganan = st as Status | null;
   const r = (rk ?? { total: 0, arsip: 0, baru: 0, diterima: 0, cadangan: 0, ditolak: 0, hari_ini: 0, berkas_kurang: 0 }) as Ringkasan;
   const ganda = new Set((gandaIds ?? []) as string[]);
@@ -247,7 +243,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
 
       {bisaPilih && <PilihMassal sekolah={sekolah.slug} bisaUbah={bisaUbah} />}
 
-      {r.total > 0 && <Statistik data={stat} jalur={(daftarJalur ?? []) as { id: string; nama: string; kuota: number | null }[]} kini={kini()} />}
+      {r.total > 0 && statistik && <Statistik data={statistik as DataStatistik} jalur={(daftarJalur ?? []) as { id: string; nama: string; kuota: number | null }[]} kini={kini()} />}
       <PasangApp ikon="/api/ikon/192?v=3" nama="Admin SPMB" judul="Pasang aplikasi admin" teks="Buka dasbor langsung dari layar utama HP." kunci="pasang-admin" />
       {mintaTestimoni && <TestimoniForm awal={testimoniSaya ?? null} />}
       <Link href="/admin/masukan" className="flex items-center gap-3 rounded-3xl bg-[var(--ungu-muda)] p-4 print:hidden">
