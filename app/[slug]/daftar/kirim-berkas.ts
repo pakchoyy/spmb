@@ -1,5 +1,4 @@
 import { kompres, MAKS_BYTE, MIME } from "@/lib/berkas";
-import { supabaseBrowser } from "@/lib/supabase/browser";
 import { mintaUnggah, selesaiUnggah, unggahBerkas } from "./actions";
 
 /** Kecilkan foto dan pastikan berkas bisa diterima, sebelum dikirim. Melempar Error berisi pesan untuk orang tua. */
@@ -14,6 +13,8 @@ export async function siapkanBerkas(f: File, format: string[]): Promise<File> {
 export async function kirimBerkas(slug: string, nomor: string, tglLahir: string, jenis: string, kecil: File) {
   const izin = await mintaUnggah(slug, nomor, tglLahir, jenis, kecil.type, kecil.size);
   if (!izin.ok) throw new Error(izin.pesan);
+  // pustaka Supabase (±60 KB) baru dimuat saat ada berkas yang dikirim
+  const { supabaseBrowser } = await import("@/lib/supabase/browser");
   const { error: up } = await supabaseBrowser().storage.from("berkas")
     .uploadToSignedUrl(izin.path, izin.token, kecil, { contentType: kecil.type, upsert: true })
     .catch(() => ({ error: new Error("jaringan") }));

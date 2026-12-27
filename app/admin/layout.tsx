@@ -4,7 +4,7 @@ import AsistenAdmin from "@/components/asisten-admin";
 import PengingatLangganan from "@/components/pengingat-langganan";
 import { pengingatLangganan } from "@/lib/pengingat";
 import Toaster from "@/components/toast";
-import { wajibAdmin } from "@/lib/sekolah-saya";
+import { statusSaya, wajibAdmin } from "@/lib/sekolah-saya";
 
 export const metadata: Metadata = { manifest: "/api/manifest-admin", appleWebApp: { capable: true, title: "Admin SPMB", statusBarStyle: "default" } };
 
@@ -14,7 +14,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
   const [{ count: baru }, { data: s }, { data: st }] = await Promise.all([
     db.from("pendaftar").select("id", { count: "exact", head: true }).eq("status", "Baru").eq("diarsip", false),
     db.from("sekolah").select("daftar_ulang").eq("id", sekolah.id).maybeSingle(),
-    db.rpc("status_saya"),
+    statusSaya(),
   ]);
   const pengingat = pengingatLangganan(st);
   return (

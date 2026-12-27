@@ -66,7 +66,7 @@ function KartuPrestasi({ p, salinan = false }: { p: Prestasi; salinan?: boolean 
   return (
     <li aria-hidden={salinan || undefined} className="w-60 shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5">
       {p.foto
-        ? <Image src={urlAset(p.foto)!} alt={`Foto ${p.nama}`} width={480} height={360} sizes="240px" className="aspect-[4/3] w-full object-cover" />
+        ? <Image src={urlAset(p.foto)!} alt={`Foto ${p.nama}`} width={480} height={360} className="aspect-[4/3] w-full object-cover" />
         : <div className="grid aspect-[4/3] place-items-center" style={{ background: "var(--muda)" }}><Trophy className="size-12" style={{ color: "var(--aksen)" }} aria-hidden /></div>}
       <div className="p-4">
         <p className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--aksen)" }}>{p.judul}</p>
@@ -110,7 +110,7 @@ export default async function HalamanSekolah({ params }: Params) {
       className="flex min-h-screen flex-col">
       <header className="relative overflow-hidden px-5 pb-10 pt-5 text-white lg:pb-12 lg:pt-8"
         style={{ background: "linear-gradient(160deg, var(--aksen), color-mix(in srgb, var(--aksen) 65%, black))" }}>
-        {banner && <Image src={banner} alt="" fill priority sizes="100vw" className="object-cover opacity-25"
+        {banner && <Image src={banner} alt="" fill priority className="object-cover opacity-25"
           style={{ objectPosition: `${ba.x}% ${ba.y}%`, transform: `scale(${ba.z / 100})`, transformOrigin: `${ba.x}% ${ba.y}%` }} />}
         <div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-white/10" />
         <div className="relative mx-auto max-w-2xl lg:max-w-6xl lg:py-2">
@@ -222,7 +222,7 @@ export default async function HalamanSekolah({ params }: Params) {
           <section className={kartu}>
             <h2 className="text-center font-serif text-xl font-bold">Sambutan kepala sekolah</h2>
             <div className="mt-4 flex flex-col items-center text-center">
-              {kepsek.foto && <Image src={urlAset(kepsek.foto)!} alt={kepsek.nama ? `Foto ${kepsek.nama}` : "Foto kepala sekolah"} width={240} height={240} sizes="128px" className="size-32 rounded-full object-cover" style={{ boxShadow: "0 0 0 4px var(--muda)" }} />}
+              {kepsek.foto && <Image src={urlAset(kepsek.foto)!} alt={kepsek.nama ? `Foto ${kepsek.nama}` : "Foto kepala sekolah"} width={240} height={240} className="size-32 rounded-full object-cover" style={{ boxShadow: "0 0 0 4px var(--muda)" }} />}
               {kepsek.nama && <p className="mt-3 font-bold">{kepsek.nama}</p>}
               <p className="text-sm text-neutral-600">Kepala Sekolah</p>
               {kepsek.sambutan && <p className="mt-3 whitespace-pre-line break-words rounded-2xl p-4 text-left leading-relaxed" style={{ background: "var(--muda)" }}>&ldquo;{kepsek.sambutan}&rdquo;</p>}
@@ -235,7 +235,7 @@ export default async function HalamanSekolah({ params }: Params) {
             <h2 className="text-center font-serif text-xl font-bold">Galeri Sekolah</h2>
             <div className="mt-3 grid grid-cols-2 gap-2">
               {s.galeri.map((g) => (
-                <Image key={g} src={urlAset(g)!} alt="" width={400} height={300} sizes="(max-width: 640px) 50vw, 320px" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                <Image key={g} src={urlAset(g)!} alt="" width={400} height={300} className="aspect-[4/3] w-full rounded-2xl object-cover" />
               ))}
             </div>
           </section>

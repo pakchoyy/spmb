@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { aturTrial } from "@/lib/trial";
@@ -9,8 +10,9 @@ export type SekolahSaya = { id: string; slug: string; nama: string };
 /**
  * Pengaman halaman admin: harus login, dan harus punya sekolah.
  * Jika baru konfirmasi email, sekolah dibuat dari data yang diisi saat daftar.
+ * cache(): layout dan halaman berbagi satu pemeriksaan per kunjungan.
  */
-export async function wajibAdmin() {
+export const wajibAdmin = cache(async () => {
   const db = await supabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/masuk");
@@ -33,4 +35,7 @@ export async function wajibAdmin() {
   if (!sekolah && adalahPemilik(user)) redirect("/super"); // pemilik tidak punya sekolah
   if (!sekolah) redirect("/daftar/lengkapi"); // slug keburu dipakai orang lain, dll.
   return { db, user, sekolah: sekolah as SekolahSaya };
-}
+});
+
+/** Status langganan sekolah yang sedang login; dipakai layout dan halaman, dibaca sekali per kunjungan. */
+export const statusSaya = cache(async () => (await wajibAdmin()).db.rpc("status_saya"));

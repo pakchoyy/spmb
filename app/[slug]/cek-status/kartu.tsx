@@ -1,6 +1,5 @@
 "use client";
 
-import QRCode from "qrcode";
 import { Download, Printer } from "lucide-react";
 import { urlAset } from "@/lib/berkas";
 
@@ -17,6 +16,7 @@ export default function KartuDiterima({ slug, sekolah, logo, nama, nomor, jalur 
     const W = 1080, H = 1350, c = document.createElement("canvas");
     c.width = W; c.height = H;
     const g = c.getContext("2d")!;
+    const { default: QRCode } = await import("qrcode");
     const tautan = `${location.origin}/${slug}/cek-status`;
     const [img, qr] = await Promise.all([
       logo ? muat(urlAset(logo)!) : Promise.resolve(null),

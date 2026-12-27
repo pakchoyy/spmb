@@ -1,5 +1,6 @@
 "use client";
 
+import { tampilkanToast } from "@/components/toast";
 import { kunciSlug } from "./actions";
 
 /** QR dan link halaman sekolah, untuk brosur. Mengunduh = alamat dianggap sudah dibagikan. */
@@ -9,6 +10,11 @@ export default function Qr({ url, svg, png, slug }: { url: string; svg: string; 
     a.href = href; a.download = nama; a.click();
     void kunciSlug().catch(() => {});
   };
+  async function salin() {
+    try { await navigator.clipboard.writeText(url); tampilkanToast("Tautan disalin"); }
+    catch { return tampilkanToast("Gagal menyalin. Tekan lama tautannya untuk menyalin.", true); }
+    void kunciSlug().catch(() => {});
+  }
   const svgHref = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   return (
     <div className="space-y-3">
@@ -18,7 +24,7 @@ export default function Qr({ url, svg, png, slug }: { url: string; svg: string; 
         <button className="btn btn-garis" onClick={unduh(png, `qr-${slug}.png`)}>Unduh PNG</button>
         <button className="btn btn-garis" onClick={unduh(svgHref, `qr-${slug}.svg`)}>Unduh SVG</button>
       </div>
-      <button className="btn btn-garis w-full" onClick={() => { void navigator.clipboard?.writeText(url); void kunciSlug().catch(() => {}); }}>Salin tautan</button>
+      <button className="btn btn-garis w-full" onClick={salin}>Salin tautan</button>
     </div>
   );
 }

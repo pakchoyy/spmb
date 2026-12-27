@@ -30,21 +30,21 @@ body {
   font-size: 16px;
 }
 
-/* Tautan tanpa garis bawah; dibedakan lewat warna dan ketebalan. */
-a { text-decoration: none; }
-
-/* Tombol: utama, garis, lembut, pil. */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.25rem;
-  border-radius: .875rem; font-weight: 700; transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
-.btn:active { transform: scale(.98); }
-.btn:disabled { opacity: .5; }
-.btn-utama { background: var(--biru); color: #fff; box-shadow: 0 6px 16px -6px rgb(36 73 216 / .55); }
-.btn-utama:hover { background: var(--biru-tua); }
-.btn-kuning { background: var(--kuning); color: #1b1b1b; box-shadow: 0 6px 16px -6px rgb(255 176 32 / .6); }
-.btn-garis { border: 2px solid var(--biru); color: var(--biru); background: #fff; }
-.btn-lembut { background: var(--biru-muda); color: var(--biru-tua); }
-.btn-wa { background: #1faa59; color: #fff; }
-.btn-pil { min-height: 2.5rem; padding: 0 .9rem; border-radius: 999px; font-size: .875rem; }
+/* Di @layer components supaya kelas Tailwind (px-3, min-h-12, …) bisa menimpanya. */
+@layer components {
+  /* Tombol: utama, garis, lembut, pil. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.25rem;
+    border-radius: .875rem; font-weight: 700; transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; }
+  .btn-utama { background: var(--biru); color: #fff; box-shadow: 0 6px 16px -6px rgb(36 73 216 / .55); }
+  .btn-utama:hover { background: var(--biru-tua); }
+  .btn-kuning { background: var(--kuning); color: #1b1b1b; box-shadow: 0 6px 16px -6px rgb(255 176 32 / .6); }
+  .btn-garis { border: 2px solid var(--biru); color: var(--biru); background: #fff; }
+  .btn-lembut { background: var(--biru-muda); color: var(--biru-tua); }
+  .btn-wa { background: #1faa59; color: #fff; }
+  .btn-pil { min-height: 2.5rem; padding: 0 .9rem; border-radius: 999px; font-size: .875rem; }
+}
 .tautan { color: var(--biru); font-weight: 600; }
 
 /* Deretan logo sekolah: bergerak dari kanan ke kiri, berhenti saat disentuh. */
@@ -55,11 +55,6 @@ a { text-decoration: none; }
 /* Muncul halus saat dimuat. */
 @keyframes naik { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 .muncul { animation: naik .45s ease both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-isi, .muncul { animation: none; }
-  .btn { transition: none; }
-}
 
 /* Mode tulisan besar (tombol A+), disimpan di HP. */
 html.teks-besar { font-size: 112.5%; }

@@ -25,12 +25,12 @@ export default function MenuAdmin({ slug, baru = 0 }: { slug: string; baru?: num
             {/* tombol tengah menonjol: lihat halaman sekolah seperti orang tua */}
             <Link href={i.href} target="_blank" className="-mt-5 flex flex-col items-center gap-0.5 text-xs font-semibold text-[var(--biru)] lg:mt-0 lg:flex-row lg:gap-3 lg:rounded-2xl lg:bg-[var(--biru)] lg:px-4 lg:py-3 lg:text-sm lg:text-white">
               <span className="grid size-14 place-items-center rounded-full bg-[var(--biru)] text-white shadow-lg shadow-[var(--biru)]/30 ring-4 ring-white lg:size-auto lg:bg-transparent lg:shadow-none lg:ring-0"><i.ikon className="size-6 lg:size-5" aria-hidden /></span>
-              {i.label === "Halaman" ? <><span className="lg:hidden">Halaman</span><span className="hidden lg:inline">Lihat halaman sekolah</span></> : i.label}
+              <span className="lg:hidden">Halaman</span><span className="hidden lg:inline">Lihat halaman sekolah</span>
             </Link>
           </li>
         ) : (
           <li key={i.href}>
-            <Link href={i.href} target={i.label === "Halaman" ? "_blank" : undefined} aria-current={i.aktif ? "page" : undefined}
+            <Link href={i.href} aria-current={i.aktif ? "page" : undefined}
               className={`flex h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold lg:h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-2xl lg:px-2 lg:text-sm ${i.aktif ? "text-[var(--biru)] lg:bg-[var(--biru-muda)]" : "text-neutral-500 lg:hover:bg-neutral-50"}`}>
               <span className={`relative grid h-7 w-12 place-items-center rounded-full ${i.aktif ? "bg-[var(--biru-muda)]" : ""}`}>
                 <i.ikon className="size-5" aria-hidden />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useState } from "react";
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
 import { TombolIkon } from "@/components/tombol-ikon";
 import { Galat, Kolom, input, tombol } from "@/components/ui";
@@ -45,11 +45,16 @@ export default function FieldForm({ fields, bisaUbah }: { fields: FieldAdmin[]; 
   const [edit, setEdit] = useState<string | null>(null);
   const [pesan, setPesan] = useState("");
   const aksi = useAksi();
+  // panah terasa instan: urutan di layar berubah dulu, server menyusul
+  const [urut, tukar] = useOptimistic(fields, (xs, { i, arah }: { i: number; arah: -1 | 1 }) => {
+    const v = [...xs]; [v[i], v[i + arah]] = [v[i + arah], v[i]]; return v;
+  });
+  const geser = (i: number, arah: -1 | 1) => aksi.jalankan(() => { tukar({ i, arah }); return geserField(urut[i].id, arah); });
   return (
     <div className="space-y-3">
       <p className="text-sm text-neutral-600">Nama anak, tanggal lahir, dan WhatsApp orang tua sudah otomatis ada. Tambahkan pertanyaan lain yang sekolah butuhkan, mis. nama bapak/ibu, asal TK, alamat.</p>
       <ul className="space-y-2">
-        {fields.map((fd, i) => (
+        {urut.map((fd, i) => (
           <li key={fd.id}>
             {edit === fd.id ? <Editor fd={fd} bisaUbah={bisaUbah} onSelesai={(n) => { setEdit(null); setPesan(`Isian "${n}" tersimpan.`); }} /> : (
               <div className="flex flex-wrap items-center justify-end gap-1.5 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
@@ -58,8 +63,8 @@ export default function FieldForm({ fields, bisaUbah }: { fields: FieldAdmin[]; 
                   <p className="text-sm text-neutral-600">{TIPE[fd.tipe]}</p>
                 </div>
                 {bisaUbah && (<>
-                  <TombolIkon ikon={ArrowUp} label={`Naikkan ${fd.label}`} disabled={i === 0 || aksi.pending} onClick={() => aksi.jalankan(() => geserField(fd.id, -1))} />
-                  <TombolIkon ikon={ArrowDown} label={`Turunkan ${fd.label}`} disabled={i === fields.length - 1 || aksi.pending} onClick={() => aksi.jalankan(() => geserField(fd.id, 1))} />
+                  <TombolIkon ikon={ArrowUp} label={`Naikkan ${fd.label}`} disabled={i === 0 || aksi.pending} onClick={() => geser(i, -1)} />
+                  <TombolIkon ikon={ArrowDown} label={`Turunkan ${fd.label}`} disabled={i === fields.length - 1 || aksi.pending} onClick={() => geser(i, 1)} />
                   <TombolIkon ikon={Pencil} label={`Ubah ${fd.label}`} onClick={() => setEdit(fd.id)} />
                   <TombolIkon ikon={Trash2} bahaya label={`Hapus ${fd.label}`} disabled={aksi.pending} onClick={() => confirm(`Hapus isian "${fd.label}"?`) && aksi.jalankan(() => hapusField(fd.id))} />
                 </>)}

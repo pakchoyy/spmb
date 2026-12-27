@@ -2,7 +2,7 @@ import Link from "next/link";
 import { linkWaBantuan } from "@/lib/merek";
 import { Check, ChevronDown } from "lucide-react";
 import { hargaTampil, perBulan, rupiahHarga, tglPromo } from "@/lib/harga";
-import { wajibAdmin } from "@/lib/sekolah-saya";
+import { statusSaya, wajibAdmin } from "@/lib/sekolah-saya";
 import { supabaseService } from "@/lib/supabase/admin";
 import KodeForm from "./kode-form";
 import Ajakan, { type Ajakan as AjakanData } from "./ajakan";
@@ -29,7 +29,7 @@ export default async function Langganan({ searchParams }: PageProps<"/admin/lang
   const { t } = await searchParams;
   const tokenAktivasi = typeof t === "string" && /^[0-9a-f]{8,64}$/.test(t) ? t : null;
   const { db, sekolah } = await wajibAdmin();
-  const [{ data }, { data: ajakan }] = await Promise.all([db.rpc("status_saya"), db.rpc("ajakan_saya")]);
+  const [{ data }, { data: ajakan }] = await Promise.all([statusSaya(), db.rpc("ajakan_saya")]);
   const st = data as St | null;
   if (!st) return null;
 

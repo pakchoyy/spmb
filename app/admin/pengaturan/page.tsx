@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { Archive, Building2, CalendarRange, ChevronDown, Eye, ImageIcon, ListPlus, QrCode, Megaphone, Route, ClipboardCheck, Trophy, UserCheck, UserRound, type LucideIcon } from "lucide-react";
 import QRCode from "qrcode";
-import { wajibAdmin } from "@/lib/sekolah-saya";
+import { statusSaya, wajibAdmin } from "@/lib/sekolah-saya";
 import ProfilForm, { type Profil } from "./profil-form";
 import GambarForm from "./gambar-form";
 import JalurForm, { type JalurAdmin } from "./jalur-form";
@@ -44,7 +44,7 @@ export default async function Pengaturan() {
     db.from("jalur").select("*").order("nama"),
     db.from("form_field").select("id,label,tipe,opsi,wajib").order("urutan").order("id"),
     db.from("galeri").select("id,path").order("urutan"),
-    db.rpc("status_saya"),
+    statusSaya(),
     db.rpc("ringkasan_saya"),
   ]);
   const jalurAktif = (jalur ?? []).filter((j) => j.aktif);

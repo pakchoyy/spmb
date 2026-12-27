@@ -5,12 +5,7 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   // logo, banner, dan galeri sekolah sudah dikecilkan & WebP saat diunggah, jadi dimuat langsung
   // dari Supabase/`/demo` tanpa /_next/image agar tidak memakan kuota transformasi gambar Vercel
-  images: {
-    unoptimized: true,
-    remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
-      ? [{ protocol: "https", hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, pathname: "/storage/v1/object/public/**" }]
-      : [],
-  },
+  images: { unoptimized: true },
   // exceljs dimuat langsung dari node_modules (tidak di-bundle): unzipper punya require opsional ke @aws-sdk
   serverExternalPackages: ["exceljs"],
   poweredByHeader: false,

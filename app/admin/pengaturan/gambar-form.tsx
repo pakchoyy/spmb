@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Galat } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
@@ -56,11 +56,10 @@ export default function GambarForm({ logo, banner, bannerAtur, warna, galeri, bi
   logo: string | null; banner: string | null; bannerAtur: BannerAtur; warna: string; galeri: { id: string; path: string }[]; bisaUbah: boolean;
 }) {
   const aLogo = useAksi(), aBanner = useAksi(), aGaleri = useAksi(), aHapus = useAksi();
-  // hapus terasa instan: item langsung disembunyikan, server menyusul (dikembalikan bila gagal)
-  const [terhapus, setTerhapus] = useState<string[]>([]);
+  // hapus terasa instan: item langsung disembunyikan, server menyusul (kembali sendiri bila gagal)
+  const [terhapus, sembunyikan] = useOptimistic<string[], string>([], (x, kunci) => [...x, kunci]);
   const hapus = (kunci: string, fn: () => ReturnType<typeof hapusGambar>) => {
-    setTerhapus((x) => [...x, kunci]);
-    aHapus.jalankan(async () => { const r = await fn(); if (!r.ok) setTerhapus((x) => x.filter((k) => k !== kunci)); return r; });
+    aHapus.jalankan(() => { sembunyikan(kunci); return fn(); });
   };
   if (terhapus.includes("logo")) logo = null;
   if (terhapus.includes("banner")) banner = null;

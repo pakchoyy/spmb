@@ -1,6 +1,6 @@
 import { IkonWa } from "@/components/ikon-merek";
 import Link from "next/link";
-import { wajibAdmin } from "@/lib/sekolah-saya";
+import { statusSaya, wajibAdmin } from "@/lib/sekolah-saya";
 import { bacaFilter, kueri, linkWa, STATUS, tglId, WARNA_STATUS } from "@/lib/pendaftar";
 import PasangApp from "@/components/pasang-app";
 import PilihKirim from "./pilih-kirim";
@@ -39,7 +39,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   if (f.q) q = q.or(`nama_anak.ilike.%${f.q}%,nomor.ilike.%${f.q}%`);
 
   const [{ data: st }, { data: rk }, { data: gandaIds }, { data: daftarJalur }, { data: baris, count }, { data: profil }, { data: testimoniSaya }] = await Promise.all([
-    db.rpc("status_saya"), db.rpc("ringkasan_saya"), db.rpc("ganda_saya"),
+    statusSaya(), db.rpc("ringkasan_saya"), db.rpc("ganda_saya"),
     db.from("jalur").select("id,nama,kuota").order("nama"), q,
     db.from("sekolah").select("alamat,kontak_wa,logo_path,slug_dikunci,dibuat_pada,umumkan_pada").eq("id", sekolah.id).single(),
     db.from("testimoni").select("nama,jabatan,rating,isi").maybeSingle(),
@@ -207,7 +207,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                 {bisaPilih && <input type="checkbox" name="id" value={p.id} form="massal" aria-label={`Pilih ${p.nama_anak}`} className="mt-1 size-6 shrink-0 accent-[var(--biru)]" />}
                 <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <Link href={`/admin/pendaftar/${p.id}`} className="min-w-0 flex-1">
+                  <Link href={`/admin/pendaftar/${p.id}`} prefetch={false} className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{p.nama_anak}</p>
                     <p className="text-sm text-neutral-600">{p.nomor}{j && ` · ${j.nama}`} · <span className="whitespace-nowrap">{tglId(p.dibuat_pada)}</span></p>
                     <p className="flex items-center gap-0.5 text-sm font-semibold text-[var(--biru)] print:hidden">Lihat data dan berkas<ChevronRight className="size-4" aria-hidden /></p>
@@ -222,7 +222,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                 <div className="mt-2 flex items-center justify-end gap-1.5 print:hidden">
                   {bisaUbah && !lihatArsip && p.status === "Baru" && kurang === 0 && <div className="mr-auto min-w-0 flex-1 sm:max-w-48"><Terima id={p.id} nama={p.nama_anak} /></div>}
                       {wa && <a href={wa} rel="noopener noreferrer" aria-label={`WhatsApp orang tua ${p.nama_anak}`} title="WhatsApp" className="grid size-11 place-items-center rounded-xl bg-[#1faa59] text-white transition active:scale-95"><IkonWa className="size-5" aria-hidden /></a>}
-                      {bisaUbah && <Link href={`/admin/pendaftar/${p.id}/ubah`} aria-label={`Ubah ${p.nama_anak}`} title="Ubah" className="grid size-11 place-items-center rounded-xl bg-[var(--biru-muda)] text-[var(--biru)] transition active:scale-95"><Pencil className="size-5" aria-hidden /></Link>}
+                      {bisaUbah && <Link href={`/admin/pendaftar/${p.id}/ubah`} prefetch={false} aria-label={`Ubah ${p.nama_anak}`} title="Ubah" className="grid size-11 place-items-center rounded-xl bg-[var(--biru-muda)] text-[var(--biru)] transition active:scale-95"><Pencil className="size-5" aria-hidden /></Link>}
                       {bisaUbah && <HapusIkon id={p.id} nama={p.nama_anak} nomor={p.nomor} />}
                 </div>
                 </div>

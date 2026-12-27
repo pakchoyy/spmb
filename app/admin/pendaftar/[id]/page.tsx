@@ -1,7 +1,7 @@
 import { Kembali } from "@/components/kembali";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { wajibAdmin } from "@/lib/sekolah-saya";
+import { statusSaya, wajibAdmin } from "@/lib/sekolah-saya";
 import { linkWa, tglId, WARNA_STATUS } from "@/lib/pendaftar";
 import StatusForm from "./status-form";
 import BerkasList from "./berkas-list";
@@ -26,7 +26,7 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const [{ data: berkas }, { data: ganda }, { data: st }] = await Promise.all([
     db.from("berkas").select("id,jenis,ukuran").eq("pendaftar_id", id),
     db.from("pendaftar").select("id,nomor,dibuat_pada").eq("tanggal_lahir", p.tanggal_lahir).ilike("nama_anak", p.nama_anak.trim()).neq("id", id),
-    db.rpc("status_saya"),
+    statusSaya(),
   ]);
   const { data: du } = await db.from("sekolah").select("daftar_ulang").eq("id", sekolah.id).single();
   const berkasDu = ((du?.daftar_ulang as { berkas?: string[] } | null)?.berkas ?? []).filter((b) => !(jalur?.syarat_berkas ?? []).includes(b));
