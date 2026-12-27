@@ -85,7 +85,7 @@ export async function unggahGambar(jenis: "logo" | "banner" | "galeri", form: Fo
     lama = (data as Record<string, string | null> | null)?.[kolom] ?? null;
   }
 
-  const { error: up } = await db.storage.from("sekolah-aset").upload(path, file, { contentType: file.type });
+  const { error: up } = await db.storage.from("sekolah-aset").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (up) return gagal("Langganan Anda tidak aktif atau unggah gagal. Coba lagi.");
 
   const { error } = jenis === "galeri"
@@ -235,7 +235,7 @@ export async function simpanPrestasi(form: FormData, i?: number): Promise<Hasil>
     if (!TIPE.includes(file.type)) return gagal("Gunakan gambar JPG, PNG, atau WebP.");
     if (file.size > 2 * 1024 * 1024) return gagal("Ukuran gambar maksimal 2 MB.");
     foto = baru = `${sekolah.id}/prestasi-${crypto.randomUUID().slice(0, 8)}.${file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"}`;
-    const { error } = await db.storage.from("sekolah-aset").upload(baru, file, { contentType: file.type });
+    const { error } = await db.storage.from("sekolah-aset").upload(baru, file, { contentType: file.type, cacheControl: "31536000" });
     if (error) return gagal("Gagal mengunggah foto. Coba lagi.");
   }
   const isi = { judul, nama, ket, foto };
@@ -411,7 +411,7 @@ export async function simpanKepsek(form: FormData): Promise<Hasil> {
     if (!TIPE.includes(file.type)) return gagal("Gunakan gambar JPG, PNG, atau WebP.");
     if (file.size > 2 * 1024 * 1024) return gagal("Ukuran gambar maksimal 2 MB.");
     foto = baru = `${sekolah.id}/kepsek-${crypto.randomUUID().slice(0, 8)}.${file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg"}`;
-    const { error } = await db.storage.from("sekolah-aset").upload(baru, file, { contentType: file.type });
+    const { error } = await db.storage.from("sekolah-aset").upload(baru, file, { contentType: file.type, cacheControl: "31536000" });
     if (error) return gagal("Gagal mengunggah foto. Coba lagi.");
   }
   const isi: Kepsek | null = nama || sambutan || foto ? { nama, sambutan, foto } : null;
