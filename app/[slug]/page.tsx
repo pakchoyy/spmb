@@ -317,7 +317,7 @@ export default async function HalamanSekolah({ params }: Params) {
 
         <section className={kartu}>
           <h2 className="text-center font-serif text-xl font-bold">Ada pertanyaan?</h2>
-          <div className="mt-3 grid gap-2">
+          <div className="mt-3 grid grid-cols-1 gap-2">
             {wa && <a className="btn btn-wa" href={wa} rel="noopener"><IkonWa className="size-5" aria-hidden />Chat WhatsApp sekolah</a>}
             <Link className="btn btn-lembut" href={`/${s.slug}/cek-status`}><Search className="size-5" aria-hidden />Cek status pendaftaran</Link>
             <Link href="/cara-pakai#orang-tua" className="flex items-center gap-3 rounded-2xl border-2 border-dashed p-3 transition active:scale-[.98]" style={{ background: "var(--muda)", borderColor: "color-mix(in srgb, var(--aksen) 45%, transparent)" }}>
@@ -325,9 +325,9 @@ export default async function HalamanSekolah({ params }: Params) {
               <span className="min-w-0 flex-1"><b className="block">Bingung cara daftar?</b><span className="text-sm text-neutral-600">Lihat panduan bergambar langkah demi langkah</span></span>
               <ArrowRight className="size-5 shrink-0" style={{ color: "var(--aksen)" }} aria-hidden />
             </Link>
-            <div className="grid grid-cols-2 gap-2">
-              {peta && <a className="btn btn-garis btn-pil" href={peta} rel="noopener noreferrer"><MapPin className="size-4" aria-hidden />Lihat peta</a>}
-              {ig && <a className="btn btn-garis btn-pil" href={ig.url} rel="noopener noreferrer"><IkonIg className="size-4" />{ig.nama}</a>}
+            <div className="flex flex-wrap gap-2">
+              {peta && <a className="btn btn-garis btn-pil max-w-full grow" href={peta} rel="noopener noreferrer"><MapPin className="size-4" aria-hidden />Lihat peta</a>}
+              {ig && <a className="btn btn-garis btn-pil max-w-full grow" href={ig.url} rel="noopener noreferrer"><IkonIg className="size-4 shrink-0" /><span className="truncate">{ig.nama}</span></a>}
             </div>
           </div>
           {process.env.NEXT_PUBLIC_EMAIL_LAPOR && (
@@ -358,7 +358,7 @@ export default async function HalamanSekolah({ params }: Params) {
           {s.alamat && <p className="mt-4 flex gap-2 text-sm text-white/80"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />{s.alamat}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             {wa && <a className="btn btn-pil btn-wa" href={wa} target="_blank" rel="noopener noreferrer"><IkonWa className="size-4" aria-hidden />WhatsApp</a>}
-            {ig && <a className="btn btn-pil bg-white/10 text-white" href={ig.url} target="_blank" rel="noopener noreferrer"><IkonIg className="size-4" />{ig.nama}</a>}
+            {ig && <a className="btn btn-pil max-w-full bg-white/10 text-white" href={ig.url} target="_blank" rel="noopener noreferrer"><IkonIg className="size-4 shrink-0" /><span className="truncate">{ig.nama}</span></a>}
             {peta && <a className="btn btn-pil bg-white/10 text-white" href={peta} target="_blank" rel="noopener noreferrer"><MapPin className="size-4" aria-hidden />Peta</a>}
           </div>
           <nav className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80">
