@@ -34,5 +34,6 @@ Akun pemilik sebaiknya tidak dipakai mendaftarkan sekolah.
    Authorized redirect URI: `https://srjcsdjzrkmgaqwjwrhk.supabase.co/auth/v1/callback`.
 2. Supabase → Authentication → Sign In / Providers → Google: aktifkan, isi Client ID dan Client Secret.
 3. Supabase → Authentication → URL Configuration → Redirect URLs: tambahkan `https://<domain-aplikasi>/auth/callback`.
+   Supaya halaman Google menampilkan domain sendiri: tambahkan `https://<domain-aplikasi>/auth/google/callback` di Google Cloud → Credentials → Authorized redirect URIs, lalu isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di Vercel (OAuth Client yang sama dengan di Supabase).
 
 Akun Google baru diarahkan ke `/daftar/lengkapi` untuk mengisi nama dan alamat halaman sekolah.
