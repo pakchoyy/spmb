@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { wajibAdmin } from "@/lib/sekolah-saya";
 import { supabaseService } from "@/lib/supabase/admin";
 import type { Jadwal, Kepsek, Prestasi } from "@/lib/berkas";
+import { PAKET_MURID, paketKurang } from "@/lib/dapodik";
 
 type Hasil = { ok: true } | { ok: false; pesan: string };
 const gagal = (pesan: string): Hasil => ({ ok: false, pesan });
@@ -165,6 +166,23 @@ export async function simpanField(f: {
   return { ok: true };
 }
 
+/** Tambahkan isian data murid (Dapodik) yang belum ada; isian yang sudah ada tidak diubah. */
+export async function pasangPaketMurid(): Promise<Hasil> {
+  const { db, sekolah } = await wajibAdmin();
+  const { data: ada, error: e0 } = await db.from("form_field").select("label,urutan");
+  if (e0) return gagal(pesanDb(e0));
+  const akhir = Math.max(0, ...ada.map((f) => f.urutan as number));
+  const baru = paketKurang(ada.map((f) => f.label as string)).map((label, i) => ({
+    sekolah_id: sekolah.id, label, tipe: PAKET_MURID[label].tipe, opsi: PAKET_MURID[label].opsi ?? null, wajib: PAKET_MURID[label].wajib, urutan: akhir + i + 1,
+  }));
+  if (baru.length) {
+    const { error } = await db.from("form_field").insert(baru);
+    if (error) return gagal(pesanDb(error));
+  }
+  tampilkan(sekolah.slug);
+  return { ok: true };
+}
+
 export async function hapusField(id: string): Promise<Hasil> {
   const { db, sekolah } = await wajibAdmin();
   const { error } = await db.from("form_field").delete().eq("id", id);
@@ -294,11 +312,6 @@ export async function simpanDaftarUlang(f: { aktif: boolean; tenggat: string | n
   return { ok: true };
 }
 
-const OPSI_BIODATA: Record<string, string[]> = {
-  "Jenis kelamin": ["Laki-laki", "Perempuan"],
-  Agama: ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu", "Lainnya"],
-};
-
 /** Link undangan grup atau saluran WhatsApp. null = tidak valid, "" = kosong. */
 function linkGrup(v: string): string | null {
   const t = v.trim().replace(/^(https?:\/\/)?(www\.)?/i, "");
@@ -344,7 +357,7 @@ export async function simpanMode(langsung: boolean, grup: string, isi?: IsiLangs
     }
 
     // urutan di layar = urutan di formulir; isian lama tetap memakai jenis dan pilihannya
-    const label = [...new Set(isi.biodata.map((x) => bersih(String(x), 80)).filter(Boolean))].slice(0, 40);
+    const label = [...new Set(isi.biodata.map((x) => bersih(String(x), 80)).filter(Boolean))].slice(0, 45);
     const { data: ada, error: e0 } = await db.from("form_field").select("id,label,urutan");
     if (e0) return gagal(pesanDb(e0));
     const cari = (l: string) => ada.find((f) => f.label === l) ?? (l === "Nama bapak" ? ada.find((f) => f.label === "Nama ayah") : undefined);
@@ -358,8 +371,8 @@ export async function simpanMode(langsung: boolean, grup: string, isi?: IsiLangs
       const f = tetap[n], urutan = n + 1;
       if (f) return f.label === l && f.urutan === urutan ? { error: null } : db.from("form_field").update({ label: l, urutan }).eq("id", f.id);
       return db.from("form_field").insert({
-        sekolah_id: sekolah.id, label: l, tipe: OPSI_BIODATA[l] ? "pilihan" : l === "Alamat lengkap" ? "paragraf" : "teks",
-        opsi: OPSI_BIODATA[l] ?? null, wajib: true, urutan,
+        sekolah_id: sekolah.id, label: l, tipe: PAKET_MURID[l]?.tipe ?? "teks",
+        opsi: PAKET_MURID[l]?.opsi ?? null, wajib: PAKET_MURID[l]?.wajib ?? true, urutan,
       });
     }));
     const salah = hasil.find((h) => h.error)?.error;

@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { type NextRequest } from "next/server";
 import { wajibAdmin } from "@/lib/sekolah-saya";
 import { bacaFilter, tglId } from "@/lib/pendaftar";
+import { lembarDapodik } from "@/lib/dapodik";
 
 const BATAS = 10000;
 
@@ -47,6 +48,13 @@ export async function GET(req: NextRequest) {
       ...Object.fromEntries(kolomIsian.map((k) => [`i:${k}`, isian[k] ?? ""])),
     });
   }
+  const dapodik = lembarDapodik(baris.map((r) => ({
+    nomor: r.nomor, nama: r.nama_anak, tglLahir: r.tanggal_lahir, wa: r.wa_ortu, isian: (r.isian ?? {}) as Record<string, string>,
+  })));
+  const ws2 = wb.addWorksheet("Data Dapodik", { views: [{ state: "frozen", xSplit: 1, ySplit: 1 }] });
+  ws2.addRows(dapodik);
+  ws2.columns.forEach((k, i) => { k.width = i ? 20 : 28; k.numFmt = "@"; }); // format teks: NIK tetap 16 angka saat diedit
+  ws2.getRow(1).font = { bold: true };
   const buf = await wb.xlsx.writeBuffer();
   return new Response(buf, {
     headers: {

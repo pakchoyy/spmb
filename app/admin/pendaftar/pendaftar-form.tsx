@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Galat, Kolom, input, tombol } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
+import { isianAngka, peringatanNik } from "@/lib/dapodik";
 import { simpanPendaftar } from "./kelola-actions";
 
 export type Pertanyaan = { label: string; tipe: string; opsi: string[] | null };
@@ -47,7 +48,8 @@ export default function PendaftarForm({ awal, jalur, form }: { awal: DataPendaft
                   <select className={input} value={v} onChange={(e) => isi(q.label, e.target.value)}>
                     <option value="">Pilih</option>{[...new Set([...(q.opsi ?? []), ...(v ? [v] : [])])].map((o) => <option key={o}>{o}</option>)}
                   </select>
-                ) : <input className={input} type={q.tipe === "tanggal" ? "date" : "text"} inputMode={q.tipe === "angka" ? "numeric" : undefined} maxLength={500} value={v} onChange={(e) => isi(q.label, e.target.value)} />}
+                ) : <input className={input} type={q.tipe === "tanggal" ? "date" : "text"} inputMode={q.tipe === "angka" || isianAngka(q.label) ? "numeric" : undefined} maxLength={500} value={v} onChange={(e) => isi(q.label, e.target.value)} />}
+              {q.label === "NIK anak" && peringatanNik(v, f.tglLahir) && <span role="status" className="mt-1 block rounded-xl bg-[var(--kuning-muda)] p-2 text-sm">{peringatanNik(v, f.tglLahir)}</span>}
             </Kolom>
           );
         })}

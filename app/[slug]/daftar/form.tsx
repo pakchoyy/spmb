@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { normalWa, type SekolahPublik } from "@/lib/berkas";
+import { galatIsian, isianAngka, peringatanNik } from "@/lib/dapodik";
 import { kirimPendaftaran } from "./actions";
 import Unggah from "./unggah";
 import PilihBerkas from "./pilih-berkas";
@@ -81,6 +82,7 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
     if (nama === "Biodata") {
       const f = sekolah.form.find((x) => x.wajib && !d.isian[x.id]?.trim());
       if (f) return `Isi "${f.label}".`;
+      for (const x of sekolah.form) { const e = galatIsian(x.label, d.isian[x.id] ?? ""); if (e) return e; }
     }
     return "";
   }
@@ -211,7 +213,8 @@ export default function FormDaftar({ sekolah, sitekey }: { sekolah: SekolahPubli
           <label key={f.id} className="block"><span className="mb-1 block text-sm font-semibold">{f.label}{f.wajib ? "" : " (boleh dikosongkan)"}</span>
             {f.tipe === "paragraf" ? <textarea className="min-h-24 w-full rounded-xl border border-neutral-300 p-3 text-base" maxLength={500} value={d.isian[f.id] ?? ""} onChange={(e) => set({ isian: { ...d.isian, [f.id]: e.target.value } })} />
             : f.tipe === "pilihan" ? <select className={input} value={d.isian[f.id] ?? ""} onChange={(e) => set({ isian: { ...d.isian, [f.id]: e.target.value } })}><option value="">Pilih</option>{f.opsi?.map((o) => <option key={o}>{o}</option>)}</select>
-            : <input className={input} type={f.tipe === "angka" ? "number" : f.tipe === "tanggal" ? "date" : "text"} inputMode={f.tipe === "angka" ? "numeric" : undefined} maxLength={500} value={d.isian[f.id] ?? ""} onChange={(e) => set({ isian: { ...d.isian, [f.id]: e.target.value } })} />}
+            : <input className={input} type={f.tipe === "angka" ? "number" : f.tipe === "tanggal" ? "date" : "text"} inputMode={f.tipe === "angka" || isianAngka(f.label) ? "numeric" : undefined} maxLength={500} value={d.isian[f.id] ?? ""} onChange={(e) => set({ isian: { ...d.isian, [f.id]: e.target.value } })} />}
+            {f.label === "NIK anak" && peringatanNik(d.isian[f.id] ?? "", d.tglLahir) && <span role="status" className="mt-1 block rounded-xl bg-[var(--kuning-muda)] p-2 text-sm">{peringatanNik(d.isian[f.id] ?? "", d.tglLahir)}</span>}
           </label>
         ))}
 

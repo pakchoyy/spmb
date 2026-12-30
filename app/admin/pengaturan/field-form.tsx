@@ -6,7 +6,9 @@ import { TombolIkon } from "@/components/tombol-ikon";
 import { Galat, Kolom, input, tombol } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
 import BelumSimpan from "@/components/belum-simpan";
-import { geserField, hapusField, simpanField } from "./actions";
+import { paketKurang } from "@/lib/dapodik";
+import { geserField, hapusField, pasangPaketMurid, simpanField } from "./actions";
+import PaketMurid from "./paket-murid";
 
 export type FieldAdmin = { id: string; label: string; tipe: string; opsi: string[] | null; wajib: boolean };
 const TIPE: Record<string, string> = { teks: "Teks pendek", paragraf: "Teks panjang", angka: "Angka", tanggal: "Tanggal", pilihan: "Pilihan" };
@@ -53,6 +55,8 @@ export default function FieldForm({ fields, bisaUbah }: { fields: FieldAdmin[]; 
   return (
     <div className="space-y-3">
       <p className="text-sm text-neutral-600">Nama anak, tanggal lahir, dan WhatsApp orang tua sudah otomatis ada. Tambahkan pertanyaan lain yang sekolah butuhkan, mis. nama bapak/ibu, asal TK, alamat.</p>
+      {bisaUbah && <PaketMurid kurang={paketKurang(fields.map((f) => f.label)).length} pending={aksi.pending}
+        pasang={() => aksi.jalankan(pasangPaketMurid, () => setPesan("Paket data murid terpasang. Hapus isian yang tidak diperlukan."))} />}
       <ul className="space-y-2">
         {urut.map((fd, i) => (
           <li key={fd.id}>

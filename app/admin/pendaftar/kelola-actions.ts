@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { wajibAdmin } from "@/lib/sekolah-saya";
 import { supabaseService } from "@/lib/supabase/admin";
 import { MIME, normalWa } from "@/lib/berkas";
+import { galatIsian, rapikan } from "@/lib/dapodik";
 import { izinUnggah, jenisAman, periksaDanCatat, terimaLangsung, type Izin } from "@/lib/berkas-server";
 
 type Gagal = { ok: false; pesan: string };
@@ -54,7 +55,9 @@ export async function simpanPendaftar(d: {
   const { data: form } = await svc.from("form_field").select("label").eq("sekolah_id", sekolah.id).order("urutan").order("id");
   const isian: Record<string, string> = {};
   for (const k of new Set([...(form ?? []).map((f) => f.label as string), ...Object.keys(lama)])) {
-    const v = String(d.isian[k] ?? "").trim().slice(0, 500);
+    const v = rapikan(k, String(d.isian[k] ?? "")).slice(0, 500);
+    const salah = v !== lama[k] && galatIsian(k, v); // data lama yang tidak diubah tidak menghalangi simpan
+    if (salah) return gagal(salah);
     if (v) isian[k] = v;
   }
 

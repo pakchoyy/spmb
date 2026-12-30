@@ -6,15 +6,19 @@ import { Galat, Kolom, input, tombol } from "@/components/ui";
 import { useAksi } from "@/components/aksi";
 import { TombolIkon } from "@/components/tombol-ikon";
 import { bukaNanti } from "@/lib/buka-bagian";
+import { paketKurang } from "@/lib/dapodik";
 import { simpanMode } from "./actions";
+import PaketMurid from "./paket-murid";
 import { dariWib, keWib, type JalurAdmin } from "./jalur-form";
 
 const BERKAS = ["Kartu Keluarga", "Akta Kelahiran", "KTP Orang Tua", "Pas Foto Anak", "Ijazah TK/PAUD"];
 const BIODATA = ["Nama bapak", "Nama ibu", "Alamat lengkap", "Jenis kelamin", "Tempat lahir", "NIK anak", "Agama", "Asal sekolah/TK"];
 
+const MAKS_BIODATA = 45; // 31 isian paket Dapodik + isian sekolah sendiri
+
 /** Yang dicentang tampil di atas sesuai urutan di formulir dan bisa digeser; sisanya pilihan yang belum dipakai. */
-function Centang({ id, judul, bantu, saran, nilai, ubah, contoh, maks }: {
-  id: string; judul: string; bantu: string; saran: string[]; nilai: string[]; ubah: (v: string[]) => void; contoh: string; maks: number;
+function Centang({ id, judul, bantu, saran, nilai, ubah, contoh, maks, children }: {
+  children?: React.ReactNode; id: string; judul: string; bantu: string; saran: string[]; nilai: string[]; ubah: (v: string[]) => void; contoh: string; maks: number;
 }) {
   const [baru, setBaru] = useState("");
   const [lepas, setLepas] = useState<string[]>([]);
@@ -40,6 +44,7 @@ function Centang({ id, judul, bantu, saran, nilai, ubah, contoh, maks }: {
       <legend className="sr-only">{judul}</legend>
       <p className="font-bold">{judul}</p>
       <p className="text-sm text-neutral-600">{bantu}</p>
+      {children}
       <ol className="space-y-1.5">
         {nilai.map((p, i) => (
           <li key={p} className="flex items-center gap-1.5 rounded-xl bg-white py-1 pl-3 pr-1 ring-1 ring-black/5">
@@ -70,6 +75,7 @@ export default function ModeForm({ awal, grup: g0, berkas: b0, biodata: d0, regu
   const [kuota, setKuota] = useState(reguler?.kuota?.toString() ?? "");
   const [buka, setBuka] = useState(keWib(reguler?.buka ?? null));
   const [tutup, setTutup] = useState(keWib(reguler?.tutup ?? null));
+  const kurang = paketKurang(biodata);
   const { pending, galat, jalankan } = useAksi();
   return (
     <form className="space-y-3" onSubmit={(e) => {
@@ -90,7 +96,9 @@ export default function ModeForm({ awal, grup: g0, berkas: b0, biodata: d0, regu
         </div>
         {langsung ? (<>
           {jalurLain.length > 0 && <p className="rounded-2xl bg-[var(--kuning-muda)] p-3 text-sm">Setelah disimpan, semua pendaftar baru masuk satu jalur, <b>Reguler</b>. Jalur {jalurLain.join(", ")} dimatikan; data pendaftarnya tetap ada.</p>}
-          <Centang id="mode-biodata" judul="1. Biodata yang diisi" bantu="Nama anak, tanggal lahir, dan WhatsApp sudah otomatis ada. Panah untuk mengubah urutan." saran={BIODATA} nilai={biodata} ubah={setBiodata} contoh="Isian lain" maks={40} />
+          <Centang id="mode-biodata" judul="1. Biodata yang diisi" bantu="Nama anak, tanggal lahir, dan WhatsApp sudah otomatis ada. Panah untuk mengubah urutan." saran={BIODATA} nilai={biodata} ubah={setBiodata} contoh="Isian lain" maks={MAKS_BIODATA}>
+            {biodata.length + kurang.length <= MAKS_BIODATA && <PaketMurid kurang={kurang.length} pasang={() => setBiodata([...biodata, ...kurang])} />}
+          </Centang>
           <Centang id="mode-berkas" judul="2. Berkas yang diunggah" bantu="Yang dicentang wajib diunggah di formulir." saran={BERKAS} nilai={berkas} ubah={setBerkas} contoh="Berkas lain" maks={15} />
           <div id="mode-kuota" className="scroll-mt-4 space-y-3 rounded-2xl bg-neutral-50 p-3 ring-1 ring-black/5">
             <p className="font-bold">3. Kuota dan tanggal (boleh kosong)</p>

@@ -18,7 +18,7 @@ export default function Privasi() {
       <Pasal no={2} judul="Data yang kami kumpulkan">
         <p><b>Dari orang tua (tanpa akun):</b></p>
         <Daftar butir={[
-          "Nama lengkap dan tanggal lahir anak, jalur yang dipilih, serta isian tambahan yang diminta sekolah.",
+          "Nama lengkap dan tanggal lahir anak, jalur yang dipilih, serta isian tambahan yang diminta sekolah (misalnya NIK, nomor KK, alamat, dan data orang tua).",
           "Nomor WhatsApp orang tua, untuk dihubungi admin sekolah.",
           "Berkas pendukung yang diunggah (misalnya kartu keluarga, akta kelahiran) sesuai syarat sekolah.",
           "Waktu persetujuan privasi, nomor pendaftaran, dan status pendaftaran beserta catatan sekolah.",

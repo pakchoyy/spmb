@@ -8,6 +8,7 @@ import { supabaseAnon } from "@/lib/supabase/anon";
 import { supabaseService } from "@/lib/supabase/admin";
 import { lolosTurnstile } from "@/lib/turnstile";
 import { MAKS_BYTE, MIME, normalWa, pesanError, type SekolahPublik } from "@/lib/berkas";
+import { galatIsian, rapikan } from "@/lib/dapodik";
 import { izinUnggah, jenisAman, periksaDanCatat, terimaLangsung, type Izin } from "@/lib/berkas-server";
 
 type Hasil = { ok: true; nomor?: string } | { ok: false; pesan: string };
@@ -32,9 +33,11 @@ export async function kirimPendaftaran(slug: string, data: {
   // hanya terima isian untuk field yang memang ada; wajib dicek di server
   const isian: Record<string, string> = {};
   for (const f of sekolah.form) {
-    const v = (data.isian[f.id] ?? "").trim().slice(0, 500);
+    const v = rapikan(f.label, data.isian[f.id] ?? "").slice(0, 500);
     if (f.wajib && !v) return { ok: false, pesan: `Isi "${f.label}".` };
     if (f.tipe === "pilihan" && v && !f.opsi?.includes(v)) return { ok: false, pesan: `Pilihan "${f.label}" tidak valid.` };
+    const salah = galatIsian(f.label, v);
+    if (salah) return { ok: false, pesan: salah };
     if (v) isian[f.label] = v;
   }
 

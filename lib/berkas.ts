@@ -7,9 +7,9 @@ export const MIME: Record<string, string> = {
 
 /** Satu tahap di garis waktu SPMB (tanggal format YYYY-MM-DD). */
 export type Jadwal = { judul: string; mulai: string; selesai: string | null };
-/** Satu prestasi siswa; foto di bucket sekolah-aset. */
 /** Kepala sekolah; foto di bucket sekolah-aset. */
 export type Kepsek = { nama: string; sambutan: string; foto: string | null };
+/** Satu prestasi siswa; foto di bucket sekolah-aset. */
 export type Prestasi = { judul: string; nama: string; ket: string; foto: string | null };
 
 export type SekolahPublik = {
